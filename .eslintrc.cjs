@@ -38,6 +38,9 @@ module.exports = {
     'react/display-name': 'warn',
     'react-hooks/rules-of-hooks': 'error',
     'react-hooks/exhaustive-deps': 'warn',
+    // React Compiler advisories (react-hooks v7); warn until components are refactored.
+    'react-hooks/set-state-in-effect': 'warn',
+    'react-hooks/purity': 'warn',
 
     // General
     'no-console': ['warn', { allow: ['warn', 'error'] }],

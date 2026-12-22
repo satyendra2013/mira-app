@@ -1,4 +1,7 @@
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 
+# Mirror CI (ci.yml): lint, typecheck, test.
+npm run lint -- --quiet
+npm run typecheck
 npm test -- --passWithNoTests
