@@ -24,6 +24,10 @@ Two reasoning engines, MCP tools, skills, workflows, boards and evals — around
 
 [Documentation](https://docs.mira-app.dev) · [Releases](https://github.com/satyendra2013/mira-app/releases) · [Report a bug](https://github.com/satyendra2013/mira-app/issues)
 
+<br/>
+
+<img src="docs/_assets/screenshot-chat.png" alt="MIRA desktop app" width="900" />
+
 </div>
 
 ---
