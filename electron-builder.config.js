@@ -118,6 +118,7 @@ module.exports = {
   linux: {
     icon: 'icons/icon.png', // relative to buildResourcesDir (resources/)
     category: 'Office',
+    maintainer: 'Satyendra Pandit <15032031+satyendra2013@users.noreply.github.com>',
     target: [
       { target: 'AppImage', arch: ['x64'] },
       { target: 'deb', arch: ['x64'] },
