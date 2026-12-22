@@ -14,7 +14,7 @@ Two reasoning engines, MCP tools, skills, workflows, boards and evals — around
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
 [![Status](https://img.shields.io/badge/status-open_beta-f59e0b?style=for-the-badge)](https://github.com/satyendra2013/mira-app/releases)
-[![Electron](https://img.shields.io/badge/Electron-41-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org)
+[![Electron](https://img.shields.io/badge/Electron-42-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org)
 [![Python](https://img.shields.io/badge/Python-3.11_bundled-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
 
 [![AWS Bedrock](https://img.shields.io/badge/AWS_Bedrock-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/bedrock)
@@ -62,10 +62,34 @@ Download the latest build from [Releases](https://github.com/satyendra2013/mira-
 
 Python 3.11 is bundled. On first launch MIRA creates a private virtual environment and installs its dependencies, which takes about a minute.
 
-<details>
-<summary><strong>macOS: "cannot be opened because the developer cannot be verified"</strong></summary>
+Beta builds are not code-signed yet, so your OS will warn on first launch.
 
-Open **System Settings → Privacy & Security**, scroll to the notice for MIRA and click **Open Anyway**.
+<details>
+<summary><strong>macOS: "MIRA is damaged" or "cannot be opened because the developer cannot be verified"</strong></summary>
+
+Move MIRA to Applications, then run:
+
+```bash
+xattr -cr /Applications/MIRA.app
+```
+
+Alternatively, for the "cannot be verified" message, open **System Settings → Privacy & Security**, scroll to the notice for MIRA and click **Open Anyway**.
+
+</details>
+
+<details>
+<summary><strong>Windows: "Windows protected your PC"</strong></summary>
+
+Click **More info → Run anyway**.
+
+</details>
+
+<details>
+<summary><strong>Linux: AppImage won't start</strong></summary>
+
+```bash
+chmod +x MIRA-*.AppImage
+```
 
 </details>
 
