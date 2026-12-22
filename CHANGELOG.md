@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [0.1.0-beta.1] — 2026-04-01
+## [0.1.0-beta.1] — 2026-12-22
 
 First public beta release of MIRA.
 
