@@ -1,0 +1,64 @@
+---
+title: 'Metric Evals'
+description: 'Check latency, token usage, or tool call count against a threshold.'
+icon: 'chart-column'
+---
+
+A **Metric** eval (`metric`) compares a number recorded for each response against a threshold. It runs locally, makes no network calls, and works in Local-Only Mode.
+
+## Metric fields
+
+| Dropdown label      | `field`           | Unit   | Default threshold | What it measures                       |
+| ------------------- | ----------------- | ------ | ----------------- | -------------------------------------- |
+| **Latency (ms)**    | `latency_ms`      | ms     | 5000              | Engine execution time for the response |
+| **Input Tokens**    | `input_tokens`    | tokens | 4096              | Input tokens reported by the engine    |
+| **Output Tokens**   | `output_tokens`   | tokens | 2048              | Output tokens reported by the engine   |
+| **Tool Call Count** | `tool_call_count` | calls  | 10                | Number of tool calls during the turn   |
+
+Changing the field resets the threshold to that field's default.
+
+<Warning>
+  Neither engine currently reports a tool call count to the eval framework, so `tool_call_count` is
+  always recorded as **0**. Token fields are 0 when the provider returns no usage data.
+</Warning>
+
+## Operators
+
+| Option               | `operator` | Passes when       |
+| -------------------- | ---------- | ----------------- |
+| **< (less than)**    | `lt`       | value < threshold |
+| **≤ (at most)**      | `lte`      | value ≤ threshold |
+| **> (greater than)** | `gt`       | value > threshold |
+| **≥ (at least)**     | `gte`      | value ≥ threshold |
+| **= (exactly)**      | `eq`       | value = threshold |
+
+New metric evals default to **Latency (ms) ≤ 5000**.
+
+## Create a metric eval
+
+<Steps>
+  <Step title="Open the Editor">
+    Press **⌘6** to open Evals, then click **New** in the eval list.
+  </Step>
+  <Step title="Choose Metric">Enter a **Name** and click the **Metric** type card.</Step>
+  <Step title="Configure">
+    Pick a **Metric Field**, an **Operator**, and a **Threshold**. The editor shows the final check
+    under **Passes when**.
+  </Step>
+  <Step title="Save and test">
+    Click **Save Draft**. Under **Inline Test**, enter a number in **Test value** and click **Run
+    Test**.
+  </Step>
+  <Step title="Activate">Click **Activate** once a test passes.</Step>
+</Steps>
+
+## Scoring
+
+Pass scores **1.0**, fail scores **0.0**. The run detail view shows a detail line such as `latency_ms 3200 ✓ (expected ≤ 5000)`.
+
+The run detail view also shows each run's **Latency**, **Tokens**, and **Tool calls** at the top, whether or not a metric eval is active.
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/eval-framework/metrics.mdx)
+</Note>

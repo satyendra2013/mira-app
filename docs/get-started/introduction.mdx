@@ -1,0 +1,131 @@
+---
+title: 'Introduction'
+description: 'MIRA is an open-source, privacy-first agent harness for your desktop — two reasoning engines, MCP tools, skills, workflows, boards and evals around the model you choose.'
+icon: 'house'
+---
+
+<div
+  style={{
+    display: 'flex',
+    gap: '8px',
+    marginBottom: '24px',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  }}
+>
+  <span
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: '6px',
+      padding: '4px 12px',
+      borderRadius: '9999px',
+      background: 'rgba(12, 144, 245, 0.1)',
+      border: '1px solid rgba(12, 144, 245, 0.25)',
+      color: '#0059aa',
+      fontSize: '11px',
+      fontWeight: 700,
+      letterSpacing: '0.05em',
+      fontFamily: 'monospace',
+    }}
+  >
+    v0.1.0-beta.1
+  </span>
+  <span
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      padding: '4px 12px',
+      borderRadius: '9999px',
+      background: 'rgba(251, 191, 36, 0.1)',
+      border: '1px solid rgba(251, 191, 36, 0.3)',
+      color: '#d97706',
+      fontSize: '11px',
+      fontWeight: 600,
+    }}
+  >
+    Open beta
+  </span>
+</div>
+
+<img
+  className="block dark:hidden"
+  src="/_assets/hero-light.svg"
+  alt="MIRA — the open-source agent harness that runs on your machine"
+  style={{ width: '100%', borderRadius: '14px' }}
+/>
+<img
+  className="hidden dark:block"
+  src="/_assets/hero-dark.svg"
+  alt="MIRA — the open-source agent harness that runs on your machine"
+  style={{ width: '100%', borderRadius: '14px' }}
+/>
+
+## What is MIRA?
+
+MIRA is an open-source desktop app for macOS, Windows and Linux. It is an **agent harness**: the layer around a language model that lets it plan, run code, call tools, remember what it learned and be measured — while your data, credentials and history stay on your machine.
+
+You bring the model — Anthropic, OpenAI, AWS Bedrock or a local Ollama model. MIRA brings everything else:
+
+- **Two reasoning engines.** The **Native Agent Engine (NAE)** plans work, runs up to four sub-agents and reflects on each step. The **RLM Engine** writes Python, runs it in a local REPL and iterates until the output supports the answer.
+- **Tools and data.** Connect any MCP server, attach documents, and build boards on top of Snowflake, Databricks, PostgreSQL, MySQL, SQL Server or local files.
+- **Repeatability.** Save expert personas as **skills**, chain steps into **workflows**, and score responses with **evals**.
+- **Zero telemetry.** The app contains no analytics, crash reporting or usage tracking.
+
+## Key capabilities
+
+| Capability          | What you get                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Two engines**     | Switch between NAE and RLM in Settings → Engine — the change takes effect immediately                          |
+| **Bring any model** | Anthropic, OpenAI, AWS Bedrock or Ollama — set separately for each engine, with custom model IDs and base URLs |
+| **Documents**       | Attach PDF, DOCX, TXT, MD, CSV, JSON, HTML and code files up to 50 MB each                                     |
+| **File output**     | NAE can generate PDF, Word, Excel and PowerPoint files you can open and download                               |
+| **Charts**          | Plotly and matplotlib charts render inline in chat                                                             |
+| **Skills**          | 11 built-in expert personas, plus your own — with model overrides, MCP allowlists and version history          |
+| **Workflows**       | 7 built-in pipelines, plus your own — prompt, transform and human-review steps                                 |
+| **MCP tools**       | Connect stdio or URL-based servers, globally or per session, with secrets encrypted by your OS keychain        |
+| **Boards**          | Dashboards with 14 panel types, scheduled refresh and a Q&A panel for questions about the data                 |
+| **Evals**           | LLM-judge, rule, similarity and metric evaluators, weighted profiles and A/B comparison                        |
+| **Memory**          | NAE learns your preferences and lessons across sessions and compacts long conversations automatically          |
+| **Usage**           | Estimated spend, tokens and messages by model, feature and session                                             |
+| **Transparency**    | Live REPL console, Activity center and optional structured run logs                                            |
+
+## Who is MIRA for?
+
+<CardGroup cols={2}>
+  <Card title="Analysts & data scientists" icon="chart-column">
+    Ask questions of your own files and warehouses. RLM computes the numbers in code, so you can
+    check every step.
+  </Card>
+  <Card title="Researchers & consultants" icon="book-open">
+    Run repeatable research, due-diligence and decision-brief workflows across documents and tools.
+  </Card>
+  <Card title="Engineers building with agents" icon="code-xml">
+    Use MIRA as an inspectable harness: swap models, add MCP tools, write evals and read the
+    structured run logs.
+  </Card>
+  <Card title="Anyone handling sensitive data" icon="lock">
+    Data and credentials stay local. Pair MIRA with Ollama and nothing leaves your machine.
+  </Card>
+</CardGroup>
+
+<Note>
+  MIRA is in **open beta**. Expect rough edges, and please [report
+  issues](https://github.com/satyendra2013/mira-app/issues) — it helps a lot.
+</Note>
+
+## Open source
+
+MIRA is MIT licensed. The full source is at [github.com/satyendra2013/mira-app](https://github.com/satyendra2013/mira-app).
+
+<CardGroup cols={3}>
+  <Card title="Quick start" icon="rocket" href="/get-started/quick-start">
+    Install MIRA and run your first query
+  </Card>
+  <Card title="How MIRA works" icon="brain" href="/core-concepts/how-mira-thinks">
+    The harness, the engines and where your data goes
+  </Card>
+  <Card title="Contributing" icon="heart" href="/community/contributing">
+    Build from source and send a pull request
+  </Card>
+</CardGroup>

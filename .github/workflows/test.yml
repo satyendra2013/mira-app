@@ -1,0 +1,123 @@
+name: CI — Test Suite
+
+on:
+  pull_request:
+    branches: ['main', 'develop']
+  push:
+    branches: ['main']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── Stage 1: Smoke tests (fast gate, < 30 s) ────────────────────────────────
+  smoke:
+    name: Smoke Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run smoke tests
+        run: npm run test:smoke -- --ci --forceExit --testTimeout=10000
+
+  # ── Stage 2: Unit + Integration (run in parallel, only after smoke passes) ──
+  unit:
+    name: Unit Tests
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Rebuild native modules for Node.js
+        run: npm rebuild better-sqlite3
+
+      - name: Run unit tests with coverage
+        run: >
+          npm run test:unit -- --ci --forceExit
+          --coverage
+          --coverageReporters=text
+          --coverageReporters=lcov
+
+      - name: Upload unit coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-coverage
+          path: coverage/
+          retention-days: 14
+
+  integration:
+    name: Integration Tests
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Rebuild native modules for Node.js
+        run: npm rebuild better-sqlite3
+
+      - name: Run integration tests
+        run: npm run test:integration -- --ci --forceExit
+
+  # ── Stage 3: Type-check (non-blocking diagnostic) ───────────────────────────
+  typecheck:
+    name: Type Check
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run TypeScript type check
+        run: npm run typecheck

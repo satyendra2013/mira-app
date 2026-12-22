@@ -1,0 +1,70 @@
+---
+title: 'API Tokens & Security'
+description: 'Add, rotate and remove provider keys, and how MIRA protects them.'
+icon: 'key'
+---
+
+Provider keys and other secrets are entered in **Settings → API Tokens**. MIRA encrypts them with Electron's `safeStorage` and saves them to `credentials.json` in your data folder. When an engine starts, each token is passed to it as an environment variable.
+
+<Note>
+  `safeStorage` uses the operating system to protect the encryption key — the macOS Keychain,
+  Windows DPAPI, or the Linux secret service (GNOME Keyring / KWallet). The encrypted values live in
+  `credentials.json`, not in the Keychain app itself. Secret values are never shown again after you
+  save them.
+</Note>
+
+<Warning>
+  On Linux systems with no secret service running, `safeStorage` cannot encrypt and MIRA stores
+  values in plaintext in `credentials.json` (with `0600` permissions). Install and unlock a keyring
+  before adding keys.
+</Warning>
+
+## Which key do I need?
+
+| Provider | Where to add it | Environment variable |
+| --- | --- | --- |
+| OpenAI | **API Tokens** — use the **OpenAI API Key** quick-fill | `OPENAI_API_KEY` |
+| Anthropic | **API Tokens** — use the **Anthropic API Key** quick-fill | `ANTHROPIC_API_KEY` |
+| Ollama (optional) | **API Tokens** — use the **Ollama Base URL** quick-fill, only if Ollama is not at `http://localhost:11434` | `OLLAMA_BASE_URL` |
+| AWS Bedrock | **Bedrock / AWS** tab (not API Tokens) | — |
+| MCP server secrets | **MCP Servers** tab, on the server itself | — |
+
+The same keys are used by both engines — set the provider for each engine in **Settings → Engine**.
+
+## Adding a token
+
+1. Press ⌘, and open the **API Tokens** tab.
+2. Click **Add your first token** (or **Add another token**).
+3. Click a quick-fill chip such as **OpenAI API Key**, or enter your own **Label** and **Env var**.
+4. Paste the **Value** and click **Add token**.
+
+Running engines pick up new tokens the next time they start.
+
+## Rotating a token
+
+1. Open **Settings → API Tokens**.
+2. Delete the existing token with the trash icon.
+3. Add the new value with the same environment variable name.
+4. Restart the app so both engines load the new value.
+
+## Removing a token
+
+Click the trash icon next to the token. It is removed from `credentials.json` immediately.
+
+## Where credentials.json lives
+
+| Platform | Path |
+| --- | --- |
+| macOS | `~/Library/Application Support/MIRA/credentials.json` |
+| Windows | `%APPDATA%\MIRA\credentials.json` |
+| Linux | `~/.config/MIRA/credentials.json` |
+
+Encrypted values can only be decrypted by the same user account on the same machine.
+
+## AWS credentials
+
+AWS keys (Access Key ID, Secret Access Key, optional Session Token) and region are managed in the **Bedrock / AWS** tab. Use **Test Connection** to verify them — it calls `sts:GetCallerIdentity` and shows your account. See [AWS Bedrock](/configuration/providers/bedrock).
+
+## Network calls
+
+Keys are sent only to the provider they belong to. For the complete list of network calls MIRA makes — including the update check and connectivity probe — see [Privacy & Data](/core-concepts/privacy-and-data#network-calls).

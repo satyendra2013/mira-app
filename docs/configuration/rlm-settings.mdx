@@ -1,0 +1,63 @@
+---
+title: 'RLM Settings'
+description: 'Configure the Recursive Language Model — provider, model, iteration limits, and concurrency.'
+icon: 'refresh-cw'
+---
+
+The Recursive Language Model (RLM) settings control the LLM provider, model, generation parameters, and concurrency behaviour.
+
+## Opening RLM settings
+
+Press ⌘, → **Engine** tab and select the **RLM Engine** card. Its settings appear below the engine cards. (The panel shows only the active engine's settings.)
+
+## Provider & Model
+
+The RLM supports four providers: **AWS Bedrock** (default), **Anthropic**, **OpenAI**, and **Ollama**. Select a provider with the four provider buttons in the **Provider & Model** section, then enter the **Model ID**.
+
+**You can use any model from a supported provider** — MIRA shows suggestion chips as a starting point, but the Model ID field accepts any valid model ID your account can access.
+
+<Warning>
+  The RLM Engine is designed and tested to work reliably with **Claude** and **GPT** series models.
+  Other models may produce inconsistent results or fail to follow the reasoning loop correctly.
+</Warning>
+
+| Provider    | Default credential                   |
+| ----------- | ------------------------------------ |
+| AWS Bedrock | AWS credentials (Bedrock / AWS tab)  |
+| Anthropic   | `ANTHROPIC_API_KEY` (API Tokens tab) |
+| OpenAI      | `OPENAI_API_KEY` (API Tokens tab)    |
+| Ollama      | None (local)                         |
+
+For Ollama, a **Base URL** field appears (default: `http://localhost:11434`). For Bedrock, an **AWS Region** dropdown appears.
+
+## Generation parameters
+
+| Setting               | Range      | Default | Description                                            |
+| --------------------- | ---------- | ------- | ------------------------------------------------------ |
+| **Max iterations**    | 1–50       | 30      | Hard cap on reasoning loop iterations per query.       |
+| **Temperature**       | 0–1        | 0.7     | 0 = deterministic · 1 = default model creativity.      |
+| **Max output tokens** | 512–32 768 | 4 096   | Maximum tokens per LLM response in the reasoning loop. |
+
+The default provider and model are AWS Bedrock, `eu.anthropic.claude-sonnet-4-20250514-v1:0`, in `eu-west-1`.
+
+## Concurrency & Behaviour
+
+| Setting                                 | Default | Description                                                                 |
+| --------------------------------------- | ------- | --------------------------------------------------------------------------- |
+| **Max concurrent sessions**             | 3       | How many sessions can run queries at the same time (1–5).                   |
+| **Background completion notifications** | On      | Show a toast when a session finishes while you are viewing a different one. |
+| **Auto-focus on completion**            | Off     | Automatically switch to the session that just finished.                     |
+| **Verbose mode**                        | Off     | Stream all RLM iteration output to the console for debugging.               |
+
+## Python runtime
+
+RLM runs in a private virtual environment (`mira-venv/` in the data folder) created from MIRA's bundled Python 3.11 on first launch. There is nothing to configure.
+
+## Saving changes
+
+Click **Save & restart bridge**. The RLM Python bridge restarts automatically with the new settings.
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/configuration/rlm-settings.mdx)
+</Note>

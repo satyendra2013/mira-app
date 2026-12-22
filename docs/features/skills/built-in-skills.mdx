@@ -1,0 +1,62 @@
+---
+title: 'Built-in Skills'
+description: 'The eleven Skills that ship with MIRA — domain-expert personas ready to apply to any session.'
+icon: 'wand-sparkles'
+---
+
+<Note>
+  Built-in skills are starting points. Duplicate one and tune its instructions to fit your work.
+</Note>
+
+MIRA ships with eleven built-in Skills. Each one gives the engine domain-specific instructions and a tuned temperature and iteration limit.
+
+## What a Skill does
+
+When a Skill is active in a session, the engine:
+
+- Receives the Skill's instructions as part of its system context
+- Applies the Skill's enabled model overrides (temperature, max iterations, max tokens)
+- Can use only the MCP tools in the Skill's allowlist, if one is set
+
+## Built-in Skills
+
+| Skill | Category | Best for | Temperature | Max iterations |
+|-------|----------|----------|-------------|----------------|
+| 💹 Financial Analyst | Domain Expert | Financial analysis, valuation, risk modelling, investment research | 0.2 | 25 |
+| 📖 Storyteller | Writing | Narratives, brand stories, data stories, persuasive communication | 0.75 | 20 |
+| 🧠 Data Scientist | Domain Expert | End-to-end machine learning and statistical modelling | 0.2 | 30 |
+| 🔬 Researcher | Research | Literature review, evidence synthesis, research design | 0.25 | 25 |
+| 📊 Data Analyst | Domain Expert | Exploratory analysis, BI, statistical insight | 0.2 | 25 |
+| ⚖️ Legal Analyst | Domain Expert | Contract review, regulatory compliance, legal risk | 0.15 | 20 |
+| 🏗️ Software Design & Architecture | Engineering | System design, architectural patterns, scalability | 0.25 | 25 |
+| 🎯 Strategy Consultant | Domain Expert | Business analysis, competitive intelligence, strategic decisions | 0.3 | 20 |
+| 🧭 Product Manager | Domain Expert | Product strategy, roadmaps, user research synthesis | 0.35 | 20 |
+| 📢 Marketing Analyst | Domain Expert | Campaign performance, growth, consumer insight | 0.3 | 20 |
+| 🤖 Agentic AI Architect | Engineering | Designing and scaling multi-agent AI systems | 0.2 | 30 |
+
+All built-in skills have the temperature and max-iterations overrides on, and the max-tokens override off (the engine's own setting is used). Max iterations applies to the RLM engine only. None restrict MCP tools.
+
+<Warning>
+  Built-in skills are general-purpose personas. They are not a substitute for professional
+  financial, legal, or medical advice.
+</Warning>
+
+## Applying a skill
+
+1. Open a chat.
+2. Click the skill button in the chat header to open **Apply Skill**.
+3. Pick a skill. Its name now shows on the button.
+4. Send your query — the engine uses the skill straight away.
+
+To change skills, click the button again and pick another. To remove it, choose **No skill**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Creating Custom Skills" icon="plus" href="/features/skills/creating-custom-skills">
+    Build your own domain-specific persona
+  </Card>
+  <Card title="Skill Scope" icon="globe" href="/features/skills/skill-scope">
+    Apply a skill to one session or all new sessions automatically
+  </Card>
+</CardGroup>

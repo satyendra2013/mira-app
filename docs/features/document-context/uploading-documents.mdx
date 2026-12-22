@@ -1,0 +1,63 @@
+---
+title: 'Uploading Documents'
+description: 'Add PDFs, Word files, CSVs, and code to a chat through the Documents panel.'
+icon: 'upload'
+---
+
+The **Documents panel** is the collapsible right-side panel in the chat view. It holds your document library and the MCP servers for the current chat.
+
+## Uploading a document
+
+<Steps>
+  <Step title="Open the Documents panel">
+    Click the **Paperclip** icon in the chat header, or press **⌘D** (Ctrl+D on Windows/Linux).
+  </Step>
+  <Step title="Upload">
+    Drag and drop one or more files onto the panel, or click **Upload** and pick files.
+  </Step>
+  <Step title="Wait for parsing">
+    Each card shows **Parsing…** while text is extracted in the background, then **Ready**. You can
+    keep chatting meanwhile.
+  </Step>
+  <Step title="Check it is on for this chat">
+    A new upload is switched **on** for the chat you uploaded it in. If you upload before the chat
+    has its first message, turn on the toggle on the document card yourself. The panel header shows
+    how many documents are active.
+  </Step>
+</Steps>
+
+## Per-chat toggle
+
+Documents live in a shared library. The toggle controls whether a document is used in the **current** chat:
+
+- **On:** the document is sent with your next queries in this chat
+- **Off:** the document stays in the library but isn't used
+
+Turning a document on in one chat doesn't affect other chats.
+
+## Document cards
+
+Each card shows the filename, status (**Pending**, **Parsing…**, **Ready**, or **Error**), and a short summary — for example the chunk count, or rows and columns for CSV files. Expand a card to preview its content. If parsing fails, the card shows the error.
+
+## Removing a document
+
+Click **Remove document** (✕) on a card. This removes it from MIRA's library and from every chat. The original file on your disk is not touched.
+
+## When documents are too large
+
+If the documents don't fit the model's context window, MIRA keeps the chunks most relevant to your question. CSV files are read by the engine with Python instead of being inlined. See [Document Chunking](/features/document-context/document-chunking).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Supported Formats" icon="file" href="/features/document-context/supported-formats">
+    Every format MIRA can parse
+  </Card>
+  <Card
+    title="Document Chunking"
+    icon="scissors"
+    href="/features/document-context/document-chunking"
+  >
+    How MIRA fits large documents into context
+  </Card>
+</CardGroup>

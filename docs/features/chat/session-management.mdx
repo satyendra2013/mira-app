@@ -1,0 +1,63 @@
+---
+title: 'Session Management'
+description: 'Search, pin, rename, export, and delete sessions. Understand how MIRA persists conversation history.'
+icon: 'list'
+---
+
+## The session sidebar
+
+The left sidebar lists all your past sessions. You can switch between a **time-based** view (Today / Yesterday / This week / Older) and a **type-based** view (Chats / Skills / Workflows) using the toggle icon in the sidebar header.
+
+Filter tabs let you narrow the list to **Chat**, **Skill**, or **Workflow** sessions. Pinned sessions appear in their own section at the top.
+
+## Searching sessions
+
+Use the search bar at the top of the sidebar to find sessions. It supports:
+
+| Query           | Result                                                            |
+| --------------- | ----------------------------------------------------------------- |
+| Any text        | Matches session title, active skill name, or active workflow name |
+| `type:chat`     | Shows only plain chat sessions                                    |
+| `type:skill`    | Shows only skill sessions                                         |
+| `type:workflow` | Shows only workflow sessions                                      |
+| `@today`        | Shows sessions updated today                                      |
+
+## Session actions
+
+Right-click a session in the sidebar to open its menu:
+
+| Action     | Description                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| **Rename** | Enter a new title and press Enter to save.                                                 |
+| **Pin**    | Pinned sessions stay at the top of the sidebar. Choose it again to unpin.                  |
+| **Export** | Saves the full conversation as a Markdown (`.md`) file.                                    |
+| **Delete** | Removes the session and all its messages from the database. There is no confirmation step. |
+
+You can also select a session with the arrow keys and press **Delete** to remove it.
+
+## Persistence
+
+Every session and every message is stored locally in `mira.db` (SQLite). Sessions survive app restarts, engine restarts, and system reboots. MIRA has no cloud sync. Only your prompts and the selected context are sent to the model provider you configure.
+
+## Resuming a session
+
+Click any session in the sidebar to open it. The full message history loads.
+
+If the session has a Skill or Workflow attached, its badge is shown in the context bar above the chat. Click the badge to change it.
+
+## Deleting all data
+
+To remove everything at once, go to **Settings → Reset Data**, click **Reset all data…**, type `RESET`, and confirm.
+
+This permanently deletes:
+
+- All conversation history and messages
+- All uploaded documents and parsed content
+- All session ↔ document associations
+- All eval runs, results, and scores
+- All workflow execution history
+- NAE memory (learned preferences and lessons)
+
+Engine configuration, credentials, API tokens, MCP server settings, and app preferences are kept.
+
+<Warning>This cannot be undone.</Warning>

@@ -1,0 +1,93 @@
+{
+  "projects": [
+    {
+      "displayName": "smoke",
+      "testMatch": ["<rootDir>/src/__tests__/smoke/**/*.test.ts"],
+      "transform": {
+        "^.+\\.(ts|tsx)$": [
+          "ts-jest",
+          {
+            "tsconfig": {
+              "target": "ES2022",
+              "lib": ["ES2022", "DOM"],
+              "module": "CommonJS",
+              "moduleResolution": "node",
+              "esModuleInterop": true,
+              "strict": false,
+              "noUnusedLocals": false,
+              "noUnusedParameters": false
+            }
+          }
+        ]
+      },
+      "testEnvironment": "node",
+      "moduleNameMapper": {
+        "^@shared/(.*)$": "<rootDir>/src/shared/$1",
+        "^electron$": "<rootDir>/src/__mocks__/electron.ts"
+      }
+    },
+    {
+      "displayName": "unit",
+      "testMatch": ["<rootDir>/src/__tests__/unit/**/*.test.ts"],
+      "transform": {
+        "^.+\\.(ts|tsx)$": [
+          "ts-jest",
+          {
+            "tsconfig": {
+              "target": "ES2022",
+              "lib": ["ES2022", "DOM"],
+              "module": "CommonJS",
+              "moduleResolution": "node",
+              "esModuleInterop": true,
+              "strict": false,
+              "noUnusedLocals": false,
+              "noUnusedParameters": false,
+              "baseUrl": ".",
+              "paths": { "@shared/*": ["./src/shared/*"] }
+            }
+          }
+        ]
+      },
+      "testEnvironment": "node",
+      "moduleNameMapper": {
+        "^@shared/(.*)$": "<rootDir>/src/shared/$1",
+        "^electron$": "<rootDir>/src/__mocks__/electron.ts"
+      },
+      "setupFilesAfterEnv": ["@testing-library/jest-dom"]
+    },
+    {
+      "displayName": "integration",
+      "testMatch": ["<rootDir>/src/__tests__/integration/**/*.test.ts"],
+      "transform": {
+        "^.+\\.(ts|tsx)$": [
+          "ts-jest",
+          {
+            "tsconfig": {
+              "target": "ES2022",
+              "lib": ["ES2022", "DOM"],
+              "module": "CommonJS",
+              "moduleResolution": "node",
+              "esModuleInterop": true,
+              "strict": false,
+              "noUnusedLocals": false,
+              "noUnusedParameters": false
+            }
+          }
+        ]
+      },
+      "testEnvironment": "node",
+      "moduleNameMapper": {
+        "^@shared/(.*)$": "<rootDir>/src/shared/$1",
+        "^electron$": "<rootDir>/src/__mocks__/electron.ts"
+      }
+    }
+  ],
+  "collectCoverageFrom": [
+    "src/main/**/*.ts",
+    "src/shared/**/*.ts",
+    "!src/main/index.ts",
+    "!src/**/__tests__/**",
+    "!src/**/__mocks__/**"
+  ],
+  "coverageReporters": ["text", "lcov", "html"]
+}

@@ -1,0 +1,94 @@
+---
+title: 'Eval Framework Overview'
+description: "Automatically score every agent response with local rules, metrics, similarity checks, and LLM judges."
+icon: 'flask-conical'
+---
+
+The **Eval Framework** scores agent responses automatically as you use MIRA. You define evals once; every final response from the RLM or NAE engine is captured and scored in the background. Results stay in a local database.
+
+## Why evaluate?
+
+- **Catch regressions** after changing a provider, model, skill, or prompt
+- **Compare configurations** with [A/B comparison](/eval-framework/ab-comparison)
+- **Enforce rules** such as required disclaimers or valid JSON output
+- **Track speed and cost** with latency and token thresholds
+
+## Core concepts
+
+<CardGroup cols={2}>
+  <Card title="Evals" icon="list-checks">
+    A single check (rule, metric, similarity, or LLM judge) with a priority, scope, and weight.
+  </Card>
+  <Card title="Profiles" icon="shield-check" href="/eval-framework/profiles">
+    Named groups of evals. Active profiles decide which evals run.
+  </Card>
+  <Card title="Runs" icon="play">
+    One captured agent response, with its input, output, latency, and token counts.
+  </Card>
+  <Card title="Scores" icon="gauge">
+    One result per eval, combined into a weighted composite score per run.
+  </Card>
+</CardGroup>
+
+## Eval types
+
+| Type | What it checks | Runs locally |
+| ---- | -------------- | ------------ |
+| [**Rule**](/eval-framework/rule-based) (`rule`) | Keywords, regex, JSON schema, length, or custom JavaScript | Yes |
+| [**Metric**](/eval-framework/metrics) (`metric`) | Latency, input/output tokens, or tool call count vs. a threshold | Yes |
+| [**Similarity**](/eval-framework/semantic-similarity) (`similarity`) | Term-frequency cosine similarity to a reference answer | Yes |
+| [**LLM Judge**](/eval-framework/llm-judge) (`llm_judge`) | A second model grades the response against your judge prompt | Only with Ollama |
+
+<Note>
+  **Human review** is not an eval type. It is an override you apply to any result from the run
+  detail view. See [Human Review](/eval-framework/human-review).
+</Note>
+
+## Composite score
+
+Each run gets a composite score from its completed results:
+
+$$
+\text{composite} = \frac{\sum (\text{score} \times \text{weight})}{\sum \text{weight}}
+$$
+
+- A run **passes** when the composite is **≥ 0.70**.
+- If any eval with **Critical** priority fails, the composite is forced to **0**.
+- Results that ended in an error (for example, missing judge credentials) are left out.
+
+## How evals run
+
+Evals are automatic — there is no manual run button. Capture is **off by default**; turn it on in **Settings → Evals → Enable Automatic Evaluation**. See [Running Evals](/eval-framework/running-evals).
+
+## Opening the Eval Studio
+
+Press **⌘6**, or click **Evals** (flask icon) in the activity bar. The studio has:
+
+- An **Evals** list on the left, with a **New** button, search, and **all / active / draft** filters
+- Three tabs: **Dashboard**, **Editor**, and **Profiles**
+- A worker status badge with **Pause** / **Resume**, and an **Export** button
+
+## Workflow
+
+<Steps>
+  <Step title="Turn on capture">
+    Open **Settings → Evals** and switch on **Enable Automatic Evaluation**.
+  </Step>
+  <Step title="Create evals">
+    In the **Editor** tab, click **Save Draft**, run a passing inline test, then click **Activate**.
+  </Step>
+  <Step title="Group evals (optional)">
+    Assign evals to a [profile](/eval-framework/profiles) and click **Set active**.
+  </Step>
+  <Step title="Use MIRA">
+    Chat, run skills, or run workflows. Results appear in the [Dashboard](/eval-framework/dashboard).
+  </Step>
+  <Step title="Review and share">
+    [Override scores](/eval-framework/human-review), [compare configurations](/eval-framework/ab-comparison), or [export results](/eval-framework/exporting-results).
+  </Step>
+</Steps>
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/eval-framework/overview.mdx)
+</Note>

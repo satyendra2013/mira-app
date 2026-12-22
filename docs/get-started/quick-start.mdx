@@ -1,0 +1,145 @@
+---
+title: 'Quick Start'
+description: 'Install MIRA, connect a provider, and get your first answer in under 5 minutes.'
+icon: 'rocket'
+---
+
+This guide gets MIRA running as fast as possible. If you want platform-specific detail, see the [Installation](/get-started/installation/macos) pages.
+
+## Step 1 — Download
+
+Go to [GitHub Releases](https://github.com/satyendra2013/mira-app/releases/latest) and download the installer for your platform:
+
+| Platform                  | File                                                          |
+| ------------------------- | ------------------------------------------------------------- |
+| **macOS** (Apple Silicon) | `MIRA-x.x.x-arm64.dmg` (or the `.zip`)                        |
+| **Windows** (x64)         | `MIRA-Setup-x.x.x-x64.exe` (installer) or the portable `.exe` |
+| **Linux** (x64)           | The `.AppImage`, `.deb` or `.rpm` file                        |
+
+<Note>MIRA is in open beta. macOS builds are Apple Silicon only for now.</Note>
+
+## Step 2 — Install and launch
+
+<Tabs>
+  <Tab title="macOS">
+    1. Open the downloaded `.dmg`
+    2. Drag **MIRA** to your **Applications** folder
+    3. Launch MIRA from Applications or Spotlight
+    4. If macOS shows _"cannot be opened"_, go to **System Settings → Privacy & Security → Open Anyway**
+  </Tab>
+  <Tab title="Windows">
+    1. Run `MIRA-Setup-x.x.x-x64.exe` — no administrator rights required
+    2. Launch from the Start Menu or Desktop shortcut
+  </Tab>
+  <Tab title="Linux">
+    ```bash
+    # AppImage — no install required
+    chmod +x MIRA-*.AppImage
+    ./MIRA-*.AppImage
+
+    # Debian/Ubuntu
+    sudo apt install ./mira_*.deb
+
+    # Fedora/RHEL
+    sudo dnf install ./mira-*.rpm
+    ```
+
+  </Tab>
+</Tabs>
+
+## Step 3 — First launch setup
+
+On first launch, MIRA automatically:
+
+1. Sets up a bundled Python 3.11 virtual environment
+2. Installs all required Python dependencies
+
+A splash screen is shown during this one-time setup, which takes about a minute. The Native Agent Engine is selected by default; when the status bar shows **NAE ready**, setup is complete.
+
+<Info>
+  **Python is bundled.** MIRA ships a self-contained Python 3.11 runtime. You do not need Python on
+  your `PATH` and never need to run `pip install` manually.
+</Info>
+
+## Step 4 — Connect your LLM provider
+
+Open **Settings** (⌘,) and configure one provider:
+
+<Tabs>
+  <Tab title="AWS Bedrock">
+    Go to **Settings → Bedrock / AWS** and enter:
+    - AWS Access Key ID
+    - AWS Secret Access Key
+    - AWS Region (e.g. `eu-west-1`)
+
+    Click **Save to keychain**, then **Test Connection** — MIRA calls `sts:GetCallerIdentity` and displays your Account ID on success.
+
+    Minimum IAM policy required:
+    ```json
+    {
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": "arn:aws:bedrock:*::foundation-model/anthropic.claude-*"
+    }
+    ```
+
+  </Tab>
+  <Tab title="Anthropic">
+    Go to **Settings → API Tokens**, click **Add your first token**, choose the **Anthropic API Key** quick-fill, paste your key from [console.anthropic.com](https://console.anthropic.com) and click **Add token**.
+  </Tab>
+  <Tab title="OpenAI">
+    Go to **Settings → API Tokens**, click **Add your first token**, choose the **OpenAI API Key** quick-fill, paste your key from [platform.openai.com](https://platform.openai.com) and click **Add token**.
+  </Tab>
+  <Tab title="Ollama (no key needed)">
+    1. Install [Ollama](https://ollama.com) and start it
+    2. Pull a model: `ollama pull llama3.2`
+    3. Continue to Step 5 and choose **Ollama (local)** as the provider
+
+    No API key and no account. Prompts and documents stay on your machine.
+
+  </Tab>
+</Tabs>
+
+## Step 5 — Choose the engine's provider and model
+
+Open **Settings → Engine**. The **Native Agent Engine** card is selected by default and uses OpenAI `gpt-4o`. If you set up a different provider in Step 4:
+
+1. Under **Provider & Model**, click your provider.
+2. Pick a suggested model or type any model ID your account can access.
+3. Click **Save NAE Settings**.
+
+To use the code-executing RLM Engine instead, click the **RLM Engine** card and configure it the same way (its button is **Save & restart bridge**). See [Reasoning Engines](/core-concepts/reasoning-engines).
+
+## Step 6 — Send your first query
+
+1. Click **New Chat** (or ⌘N)
+2. Type a question — something specific to your work
+3. Press **Enter**
+
+Watch MIRA work through the answer in real time — with NAE you'll see its plan and tool calls; with RLM, each code iteration.
+
+<Tip>
+  Try a question that needs several steps, or attach a CSV (⌘D opens the Documents panel) and ask
+  for an analysis. A simple factual question works too, but won't show what the harness can do.
+</Tip>
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Understand the two engines" icon="cpu" href="/core-concepts/reasoning-engines">
+    NAE vs RLM — when to use each
+  </Card>
+  <Card
+    title="Upload a document"
+    icon="file-text"
+    href="/features/document-context/uploading-documents"
+  >
+    Add PDFs, CSVs, and code files to your session
+  </Card>
+  <Card title="Apply a Skill" icon="wand-sparkles" href="/features/skills/built-in-skills">
+    Give MIRA a specialised reasoning persona
+  </Card>
+  <Card title="Run a Workflow" icon="git-branch" href="/features/workflows/built-in-workflows">
+    Chain reasoning into a repeatable pipeline
+  </Card>
+</CardGroup>

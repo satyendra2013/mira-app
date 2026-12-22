@@ -1,0 +1,57 @@
+---
+title: 'Session vs Global MCP Servers'
+description: 'Choose whether an MCP server is available in every chat or only in the chats where you turn it on.'
+icon: 'shield'
+---
+
+Every MCP server added to MIRA is either **global** or **session**-scoped. The scope decides which chats can use its tools.
+
+## Scopes at a glance
+
+|                           | Session                                    | Global                                                        |
+| ------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| **Available in**          | Only chats where you turn it on            | Every chat                                                    |
+| **Set with**              | **Apply to all sessions (global)** cleared | **Apply to all sessions (global)** ticked                     |
+| **Turn off for one chat** | Toggle it off in that chat                 | Not possible — disable the server instead (affects all chats) |
+| **Use case**              | Task-specific or less trusted tools        | Always-on utilities (for example, web search)                 |
+
+## Setting scope
+
+When adding a server in **Settings → MCP Servers**, tick or clear **Apply to all sessions (global)**. The server list shows a `global` or `session` badge.
+
+## Global servers
+
+Global, enabled servers are passed to the engine in every chat.
+
+- Use only for tools you want in every conversation.
+- Prefer read-only tools over tools that write or delete.
+- Every tool adds to the context the model reads, so keep the global list short.
+
+## Session servers
+
+To use a session server in a chat:
+
+1. Open the chat.
+2. Click the **MCP** icon in the chat header (or open the Documents panel with ⌘D and switch to its **MCP** tab).
+3. Toggle the server on under the session servers.
+
+The choice is saved with that chat.
+
+## Enabling and disabling servers
+
+The MCP panel also has an enable switch for each server. Disabling a server turns it off in **all** chats until you enable it again.
+
+## Security model
+
+<Warning>
+  MIRA does **not** ask before an engine calls an MCP tool. Any enabled tool can be called as the
+  model decides. Only add servers you trust, and prefer session scope for tools that can change or
+  delete data. Tool approval prompts are on the [roadmap](/community/roadmap).
+</Warning>
+
+Skills can restrict which servers they use with an MCP allowlist — see [Creating Custom Skills](/features/skills/creating-custom-skills).
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/mcp-tools/session-vs-global.mdx)
+</Note>

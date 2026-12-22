@@ -1,0 +1,39 @@
+---
+title: 'Usage Dashboard'
+description: 'Track messages, tokens, and estimated cost by feature, model, and session.'
+icon: 'gauge'
+---
+
+The **Usage** view shows how many tokens MIRA has used and what they cost. Open it from the **Usage** icon in the activity bar. It has no keyboard shortcut.
+
+Usage data is stored locally in `mira-usage.db` in your data folder. It is not sent anywhere.
+
+## Choose a period
+
+Use the period menu in the header: **Today**, **This Week**, or **This Month**.
+
+## What you see
+
+| Section                         | Shows                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| Summary cards                   | **Messages Sent**, **Tokens Processed**, and **Avg Cost / Message**                          |
+| Feature breakdown               | Usage per feature. Click a feature to see its details.                                       |
+| **Which models cost the most?** | Cost per model                                                                               |
+| **What just happened**          | Your most recent activity                                                                    |
+| Sessions table                  | **Session**, **When**, **Messages**, **Tokens**, **Cost**                                    |
+| **Message-by-Message Details**  | **Question**, **Time**, **Model**, **Sent** and **Received** tokens, **Cost**, and **Speed** |
+
+## Export
+
+Click **Export CSV** in the header to save the usage data as a CSV file.
+
+## Set model prices
+
+Costs are estimates based on a price table. MIRA includes default prices for common models. To change them or add a model, click the settings button (**Configure model pricing**) in the header.
+
+In **Model Pricing Configuration** you can edit the price per model and use **Add Model Pricing** to add a new one. Prices are in US dollars per 1 million tokens, set separately for **Input** and **Output**.
+
+<Note>
+  Costs are estimates. Check your provider's bill for the real amount. Local Ollama models are
+  always counted as free.
+</Note>

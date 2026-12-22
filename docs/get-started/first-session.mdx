@@ -1,0 +1,134 @@
+---
+title: 'Your First Session'
+description: 'Walk through your first MIRA session — from connecting a provider to getting a reasoned answer.'
+icon: 'play'
+---
+
+This guide walks you through setting up MIRA for the first time and running your first query with a concrete example at each step.
+
+## Before you start
+
+Make sure MIRA is installed and the status bar shows **NAE ready**. If it shows **NAE starting…**, wait for the one-time setup to complete (about a minute).
+
+If it shows **NAE error** or **NAE crashed**, see [NAE Settings](/configuration/nae-settings) to diagnose.
+
+## Step 1 — Connect a provider
+
+Open **Settings** (⌘, on macOS / Ctrl+, on Windows/Linux).
+
+<Tabs>
+  <Tab title="AWS Bedrock">
+    Click the **Bedrock / AWS** tab and enter your credentials:
+
+    | Field | Example |
+    |-------|---------|
+    | Access Key ID | `AKIA...` |
+    | Secret Access Key | `wJalr...` (shown as ●●●●) |
+    | Region | `eu-west-1` |
+
+    Click **Save to keychain**, then **Test Connection**. On success, MIRA displays your AWS Account ID and IAM ARN.
+
+    <Info>
+      Credentials are encrypted with your OS's secure storage (macOS Keychain, Windows DPAPI, or the
+      Linux secret service) before being saved on your machine. They are never written to log files.
+      See [Privacy & Data](/core-concepts/privacy-and-data).
+    </Info>
+
+  </Tab>
+  <Tab title="Anthropic or OpenAI">
+    Click the **API Tokens** tab → **Add your first token**.
+
+    - Click the **Anthropic API Key** or **OpenAI API Key** quick-fill (this sets the name to `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`)
+    - Value: your key from [console.anthropic.com](https://console.anthropic.com) or [platform.openai.com](https://platform.openai.com)
+
+    Click **Add token**.
+
+  </Tab>
+  <Tab title="Ollama">
+    1. Install and start [Ollama](https://ollama.com), then run `ollama pull llama3.2`
+    2. No API key is required — you'll select **Ollama (local)** as the provider in Step 2
+
+    Prompts and documents stay on your machine.
+
+  </Tab>
+</Tabs>
+
+## Step 2 — Choose your engine and model
+
+The engine selector is in **Settings → Engine**. Two cards are shown:
+
+- **Native Agent Engine** (default) — plans, calls tools, and can split work across sub-agents. Best for open-ended questions, long sessions, and multi-step tasks.
+- **RLM Engine** — writes and runs Python code in a loop until the answer checks out. Best for data analysis and calculations.
+
+For your first session, leave it on **Native Agent Engine**. Below the cards, choose the provider you set up in Step 1 and a model (NAE defaults to OpenAI `gpt-4o`), then click **Save NAE Settings**.
+
+## Step 3 — Start a chat
+
+1. Click **New Chat** (⌘N) in the sidebar
+2. An empty chat window opens
+3. Type a question. For example:
+
+```
+Summarise the key differences between transformer and state space models,
+focusing on their computational complexity and what kinds of tasks each
+architecture is best suited for.
+```
+
+4. Press **Enter** (or click the send button)
+
+Watch MIRA think in real time. You'll see:
+
+- The response streaming in, along with the agent's plan and any tool calls
+- The query listed in the Activity Center (⌘5) while it runs
+- The session titled from the start of your first message
+
+## Step 4 — Upload a document (optional)
+
+Click the **Paperclip** icon in the message input toolbar (or press **⌘D**) to open the Document Panel on the right side of the chat window.
+
+1. Drag and drop a PDF, DOCX, CSV, or text file onto the panel — or click **Upload**
+2. Wait for the status to change from **Parsing…** to **Ready**
+3. Check the document's toggle is **on** — uploads are switched on for the chat you are in
+
+Ask a follow-up question about the document's contents:
+
+```
+Based on the uploaded document, what are the three most important points?
+```
+
+MIRA injects the document content into the reasoning context automatically.
+
+## Step 5 — Explore the views
+
+Use the icon bar on the left to navigate:
+
+| View      | Shortcut | What's there                                                           |
+| --------- | -------- | ---------------------------------------------------------------------- |
+| Chat      | ⌘1       | Your conversation                                                      |
+| Skills    | ⌘2       | Reasoning personas — try applying "Financial Analyst" to a new session |
+| Workflows | ⌘3       | Multi-step pipelines — try "Research Report Pipeline"                  |
+| Boards    | ⌘4       | Dashboards over your files and databases                               |
+| Activity  | ⌘5       | Real-time in-flight query monitor                                      |
+| Evals     | ⌘6       | Evaluation framework for systematic quality tracking                   |
+| Usage     | —        | Token and cost tracking (click its icon)                               |
+
+## What's next?
+
+<CardGroup cols={2}>
+  <Card title="Apply a Skill" icon="wand-sparkles" href="/features/skills/built-in-skills">
+    Eleven built-in domain experts ready to use
+  </Card>
+  <Card
+    title="Run the Research Pipeline"
+    icon="git-branch"
+    href="/features/workflows/built-in-workflows"
+  >
+    Multi-step research → analysis → report
+  </Card>
+  <Card title="Add an MCP Tool" icon="plug" href="/features/mcp-tools/what-is-mcp">
+    Connect web search, databases, or custom APIs
+  </Card>
+  <Card title="Open the REPL Console" icon="terminal" href="/features/repl-console">
+    See every reasoning step in real time
+  </Card>
+</CardGroup>

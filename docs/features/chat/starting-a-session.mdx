@@ -1,0 +1,65 @@
+---
+title: 'Starting a Session'
+description: 'How to create a new chat session, optionally apply a Skill or Workflow, and begin reasoning.'
+icon: 'message-square'
+---
+
+## Creating a new session
+
+Click the **New Chat** button in the sidebar, or press **⌘N** (macOS) / **Ctrl+N** (Windows/Linux).
+
+The new session is titled **New Chat** until you send your first message.
+
+## Applying a Skill
+
+The composer toolbar (below the message input) has a **wand** button. Click it to open the **Apply Skill** picker and choose a skill. Skills give MIRA a specialised persona for the session, with custom instructions and optional temperature, iteration, and model overrides.
+
+When a skill is active, its name shows on the wand button and as a badge in the context bar above the chat. To change or remove it, open the picker again and choose another skill or **No skill**.
+
+[Browse built-in skills →](/features/skills/built-in-skills)
+
+## Applying a Workflow
+
+To run a multi-step pipeline instead of a free-form chat, click the **branch** button in the composer toolbar to open the **Apply Workflow** picker. MIRA runs the steps in order and passes each step's output to the next.
+
+[Browse built-in workflows →](/features/workflows/built-in-workflows)
+
+<Info>
+  A session can have a Skill and a Workflow attached at the same time. Both badges appear in the
+  context bar.
+</Info>
+
+## The chat interface
+
+| Element              | Description                                                                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Message input**    | Multi-line text area at the bottom. **Enter** sends; **Shift+Enter** adds a newline.                                                                                                        |
+| **Composer toolbar** | Paperclip (documents, ⌘D), MCP server count, Skill picker, Workflow picker, and the Send / **Stop** button.                                                                                 |
+| **Context bar**      | Shown above the chat when anything is attached: skill badge, workflow badge with a status dot, active document count, and active MCP server count.                                          |
+| **Document panel**   | Collapsible right panel with **Documents** and **MCP** tabs.                                                                                                                                |
+| **Status bar**       | Bottom bar showing the active engine's status, a context-budget mini bar while an NAE query runs, active document and MCP counts, the eval worker status, and the **Console** toggle (⌘\`). |
+
+## Sending a message
+
+Type your question or instruction and press **Enter**. Your message appears in the chat, and the response streams in below it.
+
+While a response is streaming:
+
+- Click **Stop** in the composer to cancel the query. A **⏹ Query cancelled** message is added to the chat.
+- You can also cancel from the sidebar: hover over the streaming session and click **Cancel query**.
+- You can switch to other sessions while a query runs.
+
+## Session auto-title
+
+When you send the first message, the session title is set to the first 60 characters of that message. To rename a session, right-click it in the sidebar and choose **Rename**.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Streaming & Markdown" icon="type" href="/features/chat/streaming-and-markdown">
+    How responses are rendered: code blocks, tables, and citations
+  </Card>
+  <Card title="Session Management" icon="list" href="/features/chat/session-management">
+    Search, pin, rename, export, and delete sessions
+  </Card>
+</CardGroup>

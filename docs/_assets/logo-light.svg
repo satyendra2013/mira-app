@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 36" fill="none">
+  <defs>
+    <linearGradient id="ll-g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2aa8f8"/>
+      <stop offset="100%" stop-color="#006dc8"/>
+    </linearGradient>
+  </defs>
+  <!-- Blue gradient rounded-square icon -->
+  <rect width="32" height="32" rx="8" fill="url(#ll-g)" y="2"/>
+  <!-- Bold white M — vector path, no font dependency -->
+  <path d="M 5,7 L 5,28 L 10,28 L 10,18 L 16,22 L 22,18 L 22,28 L 27,28 L 27,7 L 22,7 L 16,18 L 10,7 Z" fill="#ffffff"/>
+  <!-- MIRA wordmark (dark for light mode) -->
+  <text x="40" y="25" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="18" fill="#0d1117" letter-spacing="-0.5">MIRA</text>
+</svg>

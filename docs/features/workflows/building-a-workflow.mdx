@@ -1,0 +1,54 @@
+---
+title: 'Building a Workflow'
+description: "Create a custom multi-step pipeline with MIRA's workflow builder."
+icon: 'wrench'
+---
+
+Workflows chain Prompt, Transform, Condition, and Human Review steps into a repeatable pipeline. Each step can read the earlier steps' output through `{{prev_output}}`.
+
+## Create a new workflow
+
+<Steps>
+  <Step title="Open Workflows">Press **⌘3** or click the Workflows icon in the left sidebar.</Step>
+  <Step title="Click New workflow">
+    Click the **+** (New workflow) button at the top of the list and name the workflow.
+  </Step>
+  <Step title="Fill in details">
+    Add a description and tags, and optionally:
+    - **Trigger** — **Manual** (you apply it to a chat) or **Auto (on send)** (applied to every new chat).
+    - **Skill** — saved with the workflow but not applied automatically yet. Apply the skill to the chat yourself.
+  </Step>
+  <Step title="Add steps">
+    Click **Add step**, choose a type, and write the instruction. Type `{{` to insert `{{input}}`, `{{prev_output}}`, or `{{document}}`. See [Step Types & Templates](/features/workflows/step-types-and-templates).
+  </Step>
+  <Step title="Reorder">
+    Drag a step by its handle to change the order.
+  </Step>
+</Steps>
+
+Changes save automatically — the header shows **Unsaved**, **Saving…**, then **✓ Saved**.
+
+<Note>
+  Step routing (**On success** / **On failure**) is coming soon. Steps always run in order — see
+  [Routing Rules](/features/workflows/routing-rules).
+</Note>
+
+## Running a workflow
+
+- From the builder: click **Test in chat**. A chat opens with the workflow applied.
+- From any chat: open **Apply Workflow** in the chat header and pick a workflow.
+
+Then send your request. Each step runs in order in the chat, with a progress bar showing the current step. When a Human Review step is reached, reply in the chat to continue.
+
+## Version history
+
+MIRA keeps earlier versions of each workflow. Click **Version history** on a workflow to view or restore one. See [Import & Export](/features/workflows/import-export).
+
+## Deleting a workflow
+
+Open the workflow and click the delete button, then confirm. Built-in workflows cannot be deleted or edited — duplicate them first.
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/workflows/building-a-workflow.mdx)
+</Note>

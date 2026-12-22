@@ -1,0 +1,43 @@
+---
+title: "Skill Scope"
+description: "How a Skill can be applied to one session or automatically to every new session."
+icon: "globe"
+---
+
+Every Skill has a **scope** that controls how broadly it's applied.
+
+| Scope | Behaviour |
+|-------|-----------|
+| **session** (default) | You apply the skill yourself from the skill button in the chat header. |
+| **global** | The skill is applied automatically to every new chat. |
+
+<Warning>
+  **Beta limitation:** the Skill editor has no scope control yet. Every skill you create in the app
+  — and every built-in skill — has `session` scope.
+</Warning>
+
+## Setting global scope
+
+The only way to set global scope today is to import a skill file with `"scope": "global"`:
+
+<Steps>
+  <Step title="Export a skill">
+    In **Skills** (⌘2), export the skill you want as JSON.
+  </Step>
+  <Step title="Edit the file">
+    Change `"scope": "session"` to `"scope": "global"` and give it a new `name` so you can tell the copies apart.
+  </Step>
+  <Step title="Import it">
+    Import the edited file in **Skills**. From now on, each new chat starts with this skill applied.
+  </Step>
+</Steps>
+
+If more than one global skill exists, only the oldest one is applied.
+
+## Overriding it in a session
+
+A global skill only sets the starting skill of a new chat. In any chat, use the skill button in the chat header to switch to another skill or choose **No skill**.
+
+## Removing global scope
+
+Delete the imported global skill from **Skills**. Existing chats keep whatever skill they had.

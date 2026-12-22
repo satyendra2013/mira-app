@@ -1,0 +1,69 @@
+---
+title: "Streaming & Markdown"
+description: "How MIRA renders streaming responses — real-time tokens, rich Markdown, code syntax highlighting, and tables."
+icon: "type"
+---
+
+## Real-time streaming
+
+MIRA renders responses as they arrive — token by token for NAE, iteration by iteration for RLM. You see the answer being constructed rather than waiting for it to complete.
+
+**NAE streaming:** Tokens from the model arrive as `nae:chunk` IPC events and are appended to the message as they come in.
+
+**RLM streaming:** Each reasoning iteration (code written, code executed, output observed) arrives as an `rlm:iteration` event. The REPL Console shows the full iteration stream. The final answer arrives as an `rlm:final` event and is rendered as a complete Markdown block.
+
+## Markdown rendering
+
+Assistant responses are rendered as GitHub-flavoured Markdown. These elements are supported:
+
+| Element | Example |
+|---------|---------|
+| **Headings** | `## Section Title` |
+| **Bold / italic** | `**bold**`, `*italic*` |
+| **Inline code** | `` `variable` `` |
+| **Code blocks** | Fenced with ` ``` ` and optional language tag |
+| **Tables** | GFM pipe tables |
+| **Ordered lists** | `1. item` |
+| **Unordered lists** | `- item` |
+| **Blockquotes** | `> quote` |
+| **Links** | `[text](url)` |
+| **Horizontal rule** | `---` |
+
+## Code blocks with syntax highlighting
+
+Code blocks are syntax-highlighted based on the language tag:
+
+````
+```python
+def calculate_roi(gain, cost):
+    return (gain - cost) / cost * 100
+```
+````
+
+Highlighting uses Prism and follows the light or dark theme. Supported languages include Python, TypeScript, JavaScript, JSON, SQL, Bash, YAML, and many more.
+
+Each fenced block with a language tag shows the language name and a **Copy** button in its header.
+
+LaTeX math is not rendered. It appears as plain text.
+
+Only `http`, `https`, `mailto`, and `tel` links are clickable, and they open in your default browser.
+
+## Citations
+
+When an answer cites a document chunk (for example `«CHUNK 3»`), the reference is shown as an inline citation badge. If MIRA checked the citations, a verification badge appears below the answer.
+
+## Copy message
+
+Every message has a **Copy** button (clipboard icon) that copies the raw Markdown source, not the rendered HTML. Workflow step outputs have their own **Copy step output** button.
+
+## Message footer
+
+Below each message, MIRA shows:
+- The time it was sent (hours and minutes, in your local time)
+- The total token count, when the engine reported usage
+- The **Copy** button
+- **Regenerate**, on the latest NAE answer only. It re-runs the query.
+
+## User message editing
+
+User messages cannot be edited after sending. Send a new message to refine your query.

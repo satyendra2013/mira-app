@@ -1,0 +1,29 @@
+---
+title: 'Roadmap'
+description: 'Planned features and improvements for future MIRA releases.'
+icon: 'map'
+---
+
+<Warning>
+  This roadmap is a **work in preparation** and subject to change. Priorities shift based on
+  community feedback and contributor availability. Nothing here constitutes a commitment or release
+  guarantee.
+</Warning>
+
+Have an idea or feature request? [Open a GitHub Issue](https://github.com/satyendra2013/mira-app/issues/new?template=feature_request.md) — community feedback shapes what gets prioritised next.
+
+## Known gaps in the beta
+
+These are features whose settings or data fields already exist but do not work yet. The docs describe them as limitations.
+
+| Area        | Gap                                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Workflows   | Routing rules (`onSuccess`, `onFailure`) and condition branching. The editor shows them as **Coming soon**; steps always run in order. |
+| Workflows   | A skill linked to a workflow is not applied automatically when the workflow runs.                                                      |
+| Skills      | No UI to set a skill's scope to global. It can only be set through JSON import.                                                        |
+| MCP         | No approval prompt before a tool is called.                                                                                            |
+| Chat        | No engine switch in the composer. Change the engine in Settings.                                                                       |
+| Boards      | **Encrypt cache at rest** (Coming soon). The `board_cache.duckdb` file is not encrypted.                                               |
+| Preferences | The Behaviour toggles and Log level are saved but not applied.                                                                         |
+| Rendering   | LaTeX math is not rendered.                                                                                                            |
+| Platforms   | Intel Macs and ARM Linux/Windows builds are not published.                                                                             |

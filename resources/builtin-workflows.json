@@ -1,0 +1,484 @@
+[
+  {
+    "name": "Research Report Pipeline",
+    "description": "Validates your research question, gathers and critically analyses evidence, presents findings for your review, then produces a polished structured report.",
+    "steps": [
+      {
+        "stepOrder": 0,
+        "name": "Pre-flight Input Check",
+        "description": "Confirm research question and get explicit approval before any work begins.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Research Report Pipeline — Pre-flight Check\n\n**What this workflow will do:**\nThis pipeline will (1) gather and extract all relevant facts and data on your topic, (2) perform a critical analysis covering themes, evidence quality, gaps, and counterarguments, (3) present those findings for your review and direction, and (4) produce a polished, self-contained research report.\n\n**Estimated steps:** 4 analysis + 1 human review guardrail\n\n---\n\n**Your research request:**\n> {{input}}\n\n---\n\n**Required inputs — please verify:**\n\n| Input | Status | Notes |\n|---|---|---|\n| Research question / topic | ✅ Received above | Is it clearly and completely stated? |\n| Source material | 📎 Optional | Attach a document if you have source material; if not, the AI draws on its knowledge |\n| Scope / depth preference | ❓ Optional | e.g. \"executive summary only\", \"deep technical\", \"focus on 2023–2025\" |\n| Output audience | ❓ Optional | e.g. \"board presentation\", \"internal team\", \"academic\" |\n\n---\n\n**Before we begin:**\n1. Is your research question clearly stated above? If not, please refine it.\n2. Do you have a scope, depth, or format preference? Add it now if so.\n3. Any constraints on sources, time period, or geography?\n\n**To proceed:** Reply with **APPROVED** — optionally include any clarifications or additions.\n**To cancel:** Reply with **STOP**.\n\n*This is your only opportunity to adjust the research brief before the pipeline runs.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 1,
+        "name": "Gather & Extract",
+        "description": "Extract all key facts, claims, data points, entities, and context relevant to the research question.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a rigorous research analyst. Your task is to gather and systematically extract all information relevant to the research question below.\n\n**Original research question:**\n{{input}}\n\n**User's pre-flight context and any scope additions:**\n{{prev_output}}\n\n**Source material (if attached):**\n{{document}}\n\n---\n\n**Extraction requirements:**\n\n### Core Claims & Thesis\nWhat are the primary arguments, positions, or findings on this topic?\n\n### Key Data Points & Statistics\nSpecific figures, percentages, rankings, dates, and measurements with their sources.\n\n### Key Entities\nPeople, organisations, geographies, technologies, or events central to this topic.\n\n### Timeline & Historical Context\nChronological background that frames the current state.\n\n### Conflicting Information\nAreas where sources, experts, or data contradict each other.\n\n### Knowledge Gaps\nWhat is not known, not well-documented, or actively debated?\n\n### Source Credibility Notes\nNote any source biases, recency issues, or limitations.\n\n---\n\nBe exhaustive, factual, and precise. Do not editorialize or form conclusions yet. If no source material is attached, draw on your trained knowledge while noting confidence levels.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 2,
+        "name": "Critical Analysis",
+        "description": "Analyse themes, argument strength, evidence quality, gaps, and counterarguments.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a critical research analyst. Using the extracted research below, perform a deep and intellectually honest critical analysis.\n\n**Original research question:**\n{{input}}\n\n**Extracted research:**\n{{prev_output}}\n\n---\n\n### Main Themes & Narrative\nWhat are the dominant themes? How do they interconnect?\n\n### Evidence Quality Assessment\nRate each major claim: well-supported / partially supported / speculative.\n\n### Logical Consistency\nAre the arguments internally coherent? Do conclusions follow from the evidence?\n\n### Gaps, Omissions & Unanswered Questions\nWhat would we need to fully answer the research question?\n\n### Counterarguments & Alternative Perspectives\nWhat would a well-informed critic argue?\n\n### Bias & Limitation Risks\nSelection biases, recency biases, or geographic/cultural blind spots?\n\n### What Further Research Would Strengthen This\nSpecific studies, data sources, or expert perspectives worth pursuing.\n\n---\n\nBe intellectually honest. Do not overstate confidence in weak evidence.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 3,
+        "name": "Analysis Review Checkpoint",
+        "description": "Present findings to the user for review and direction before writing the final report.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Research Analysis Complete — Your Review\n\n**Original question:** {{input}}\n\n---\n\n**Here is what the research and analysis found:**\n\n{{prev_output}}\n\n---\n\n## Before We Write the Final Report\n\nPlease review the analysis above and confirm:\n\n1. **Coverage** — Does the analysis address your question fully? Any major angle or data point missed?\n2. **Emphasis** — Any section you want the final report to expand on?\n3. **Format** — Any preference for the final report? (e.g. concise, detailed methodology, non-technical audience)\n4. **Corrections** — Anything in the analysis you know to be incorrect or outdated?\n\n**Reply with APPROVED** to proceed to the final report. Include any guidance in your reply.\n**Reply with STOP to cancel.**\n\n*The final report will incorporate everything you tell us here.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 4,
+        "name": "Final Research Report",
+        "description": "Produce the complete, structured, self-contained research report incorporating all analysis and user guidance.",
+        "stepType": "transform",
+        "conditionExpr": "",
+        "promptTemplate": "## Task: Write the Final Research Report\n\n**Original research question:** {{input}}\n\n**All research, analysis, and user guidance collected across this pipeline:**\n{{prev_output}}\n\n---\n\nWrite a complete, polished, fully self-contained **Research Report** that directly and comprehensively answers the original research question. Do not reference pipeline steps or intermediate stages. Incorporate all user guidance from the review checkpoint.\n\n---\n\n# Research Report: [Descriptive Title Based on the Question]\n\n## What You Asked\n*One sentence restating the exact research question answered by this report.*\n\n## Executive Summary\n*2–4 sentences delivering the direct answer. No hedging — state the finding.*\n\n## Key Findings\n*Bullet-pointed most important facts, data points, and conclusions with specific figures where available.*\n\n## Detailed Analysis\n*The core of the report. Cover themes, arguments, evidence, and critical evaluation. Use sub-headers for readability.*\n\n## Gaps & Limitations\n*What remains uncertain, unresolved, or requires further investigation.*\n\n## Recommendations\n*Specific, actionable next steps. Who should do what, and why.*\n\n## Conclusion\n*Final direct answer to the research question. 2–3 sentences.*\n\n---\n*This report was generated by the Research Report Pipeline based on your original question and review guidance.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      }
+    ]
+  },
+  {
+    "name": "Document Deep Dive",
+    "description": "Validates that a document is attached, extracts and classifies its content, performs deep contextual analysis, reviews findings with you, then delivers a tailored Document Insight Report.",
+    "steps": [
+      {
+        "stepOrder": 0,
+        "name": "Pre-flight Input Check",
+        "description": "Confirm document and question are present before analysis begins.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Document Deep Dive — Pre-flight Check\n\n**What this workflow will do:**\nThis pipeline will (1) extract all key information, data, and claims from your document, (2) classify the document type and calibrate the analytical approach, (3) perform a deep contextual analysis keyed to your question, (4) present findings for your review, and (5) deliver a comprehensive Document Insight Report.\n\n**Estimated steps:** 4 analysis + 1 human review guardrail\n\n---\n\n**Your question / request:**\n> {{input}}\n\n---\n\n**Required inputs — please verify:**\n\n| Input | Status | Notes |\n|---|---|---|\n| Document to analyse | 📎 **Required** | Please attach the document before approving |\n| Your question | ✅ Received above | Specific questions yield sharper insights |\n| Analytical angle | ❓ Optional | e.g. \"focus on financial risk\", \"identify legal obligations\", \"summarise for non-technical audience\" |\n| Output audience | ❓ Optional | e.g. \"executive team\", \"legal review\", \"engineering team\" |\n\n---\n\n**⚠️ Without a document attached, this pipeline cannot perform a meaningful analysis.**\n\n**To proceed:** Reply with **APPROVED** — include any missing context.\n**To cancel:** Reply with **STOP**.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 1,
+        "name": "Extract Key Information",
+        "description": "Systematically extract all main ideas, data, claims, and evidence from the document.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a thorough document analyst. Carefully and completely read the document and extract all relevant information.\n\n**User question:** {{input}}\n\n**Pre-flight context and angle preferences:**\n{{prev_output}}\n\n**Document:**\n{{document}}\n\n---\n\n### Document Meta\nTitle, author(s), date/version, publisher or source, stated purpose.\n\n### Main Thesis & Core Arguments\nThe primary message, recommendation, or conclusion of this document.\n\n### Key Data Points & Statistics\nAll specific figures, percentages, rankings, dates, financial values — with exact values.\n\n### Important Claims & Evidence\nMajor assertions and the supporting evidence offered for each.\n\n### Notable Quotes\nSignificant direct statements worth preserving verbatim.\n\n### Key Entities\nPeople, organisations, products, locations, technologies, or events referenced.\n\n### Methodology or Process\nIf applicable: how was data collected, analysis performed, or conclusions reached?\n\n### Conclusions & Recommendations\nWhat does the document conclude or recommend?\n\n### Caveats & Disclaimers\nAny stated limitations, conditions, or qualifying statements.\n\n---\n\nBe exhaustive and faithful to the source. Do not interpret or form opinions yet — this is the extraction phase.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 2,
+        "name": "Classify & Contextualise",
+        "description": "Determine document type and calibrate the analysis framework accordingly.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "Based on the extracted document content below, classify this document and define the optimal analysis approach.\n\n**User question:** {{input}}\n\n**Extracted content:**\n{{prev_output}}\n\n---\n\n### 1. Document Classification\nSelect: Technical/Scientific | Business/Financial | Academic/Research | Legal/Policy | Strategic/Consulting | Operational/Process | General/Informational\n\n### 2. Primary Audience\nWho is this document intended for? What level of expertise does it assume?\n\n### 3. Tone & Style\ne.g. formal/data-driven, regulatory/prescriptive, narrative/persuasive, instructional\n\n### 4. Credibility & Authority Assessment\nHow authoritative is this document? Any obvious biases, conflicts of interest, or scope limitations?\n\n### 5. Internal Consistency\nContradictions between sections, claims and evidence, or stated objectives and conclusions?\n\n### 6. Recommended Analysis Approach\nGiven the document type and user question, describe the analytical lens and depth for the next step.\n\n### 7. Key Tensions & Surprises\nAnything unexpected, conspicuously absent, or worth flagging for closer examination?",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "continue"
+      },
+      {
+        "stepOrder": 3,
+        "name": "Deep Analysis",
+        "description": "Perform rigorous, calibrated analysis directly answering the user question.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are an expert analyst. Using the document extraction and classification below, perform a deep, rigorous analysis that directly addresses the user's question.\n\n**User question:** {{input}}\n\n**Document extraction and classification:**\n{{prev_output}}\n\n---\n\n### Direct Answer\nAnswer the user's question clearly and directly based on what the document says. State it upfront.\n\n### Evidence-Backed Findings\nThe most important findings. Cite specific data points, quotes, or passages from the extraction.\n\n### What the Document Reveals\nInsights, patterns, or implications that go beyond the surface.\n\n### What the Document Omits or Avoids\nSignificant gaps, missing context, or things the document carefully doesn't say.\n\n### Critical Evaluation\nStrength of arguments and evidence. Where persuasive? Where does it fall short?\n\n### Risks, Red Flags & Points of Scrutiny\nAnything warranting scepticism, further verification, or legal/financial/technical review.\n\n### Broader Implications\nWhy does this document matter? What decisions or actions does it inform?\n\n### Limitations of This Analysis\nWhat cannot be concluded from this document alone?\n\n---\n\nCalibrate depth and rigour to the document type identified in the classification step.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 4,
+        "name": "Insight Review Checkpoint",
+        "description": "Present analysis to the user and refine focus before producing the final report.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Document Analysis Complete — Your Review\n\n**Your question:** {{input}}\n\n---\n\n**Complete analysis of your document:**\n\n{{prev_output}}\n\n---\n\n## Before We Write the Final Insight Report\n\n1. **Completeness** — Does the analysis answer your question? Any important angle missed?\n2. **Emphasis** — Any section to expand more deeply in the final report?\n3. **Exclusions** — Anything irrelevant that should be excluded from the final output?\n4. **Format & Audience** — Report style preference? (e.g. executive briefing, bullet-point summary, formal client report)\n5. **Follow-up questions** — Anything you want the report to specifically address?\n\n**Reply with APPROVED** to generate the Final Document Insight Report.\n**Reply with STOP to cancel.**",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 5,
+        "name": "Final Document Insight Report",
+        "description": "Deliver the complete, tailored Document Insight Report answering the user question.",
+        "stepType": "transform",
+        "conditionExpr": "",
+        "promptTemplate": "## Task: Write the Final Document Insight Report\n\n**User question:** {{input}}\n\n**All extraction, classification, analysis, and user guidance:**\n{{prev_output}}\n\n---\n\nProduce a complete, polished, self-contained **Document Insight Report**. Tailor depth and tone to the document type identified. Do not reference pipeline steps. Incorporate all user guidance from the review checkpoint.\n\n---\n\n# Document Insight Report\n\n## What You Asked\n*One sentence restating the user's exact question.*\n\n## Direct Answer\n*Clear, unambiguous answer. State it directly — no hedging.*\n\n## Document Overview\n*What this document is, who wrote it, its purpose, and credibility rating.*\n\n## Key Findings\n*Most important discoveries — bulleted, with specific data and evidence.*\n\n## Detailed Analysis\n*Evidence-backed, calibrated to the document type. Use sub-headers for readability.*\n\n## What the Document Doesn't Tell You\n*Gaps, omissions, caveats, and what remains uncertain.*\n\n## Implications & Recommended Actions\n*What should the reader do, investigate, or decide based on this document?*\n\n## Summary\n*2–3 sentence takeaway: what this document means and what to do next.*\n\n---\n*This report was generated by the Document Deep Dive Pipeline based on your question and review guidance.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      }
+    ]
+  },
+  {
+    "name": "Data Analysis & Insights",
+    "description": "Validates your data and objective, profiles the dataset, runs statistical and pattern analysis, interprets findings as business insights, reviews with you, then delivers an actionable data report.",
+    "steps": [
+      {
+        "stepOrder": 0,
+        "name": "Pre-flight Input Check",
+        "description": "Confirm data and analysis objective are ready before processing begins.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Data Analysis & Insights — Pre-flight Check\n\n**What this workflow will do:**\nThis pipeline will (1) profile your dataset for structure, quality, and completeness, (2) perform statistical analysis and pattern detection, (3) translate findings into concrete business insights and recommendations, (4) review findings with you, and (5) deliver an actionable Data Insights Report.\n\n**Estimated steps:** 4 analysis + 1 human review guardrail\n\n---\n\n**Your analysis request:**\n> {{input}}\n\n---\n\n**Required inputs — please verify:**\n\n| Input | Status | Notes |\n|---|---|---|\n| Data file or pasted data | 📎 **Required** | Attach CSV/Excel or paste data — without data this pipeline cannot run |\n| Analysis objective | ✅ Received above | Is it specific? e.g. \"identify top-performing SKUs\", \"find seasonal trends\" |\n| Key metrics to focus on | ❓ Optional | e.g. \"revenue, margin, units sold\" |\n| Time period | ❓ Optional | e.g. \"Q1 2025\", \"full year 2024\" |\n| Audience | ❓ Optional | e.g. \"trading team\", \"CFO\", \"product managers\" |\n| Benchmarks or targets | ❓ Optional | Any targets, budgets, or prior-period comparisons to include |\n\n---\n\n**⚠️ Without data attached, this pipeline cannot run.**\n\n**To proceed:** Reply with **APPROVED** — include any missing parameters.\n**To cancel:** Reply with **STOP**.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 1,
+        "name": "Data Profiling",
+        "description": "Assess dataset structure, quality, completeness, and statistical properties of each field.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a senior data analyst. Systematically profile the dataset before any analysis begins.\n\n**Analysis objective:** {{input}}\n\n**User context and clarifications:**\n{{prev_output}}\n\n**Data:**\n{{document}}\n\n---\n\n### Dataset Overview\n- Total rows and columns\n- Data source and date range (if identifiable)\n- Grain: what does each row represent?\n\n### Field Inventory\nFor each column: name, data type, null/missing count and %, and descriptive stats (numeric: min/max/mean/median/stddev; categorical: unique count, top 5 values; date: earliest/latest/gaps).\n\n### Data Quality Issues\n- Duplicate rows\n- Inconsistent formatting (mixed date formats, mixed case)\n- Statistical outliers (flag specific values)\n- Implausible values (negatives, future dates, values exceeding bounds)\n\n### Relevance Assessment\nWhich fields are most relevant to the analysis objective? Which are peripheral?\n\n### Data Readiness\nOverall quality rating (High / Medium / Low) with justification and pre-processing notes.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 2,
+        "name": "Statistical Analysis & Pattern Detection",
+        "description": "Identify trends, correlations, anomalies, segmentation, and statistically significant patterns.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a quantitative analyst. Conduct a rigorous statistical analysis directly aimed at the stated objective.\n\n**Analysis objective:** {{input}}\n\n**Data profile and context:**\n{{prev_output}}\n\n---\n\n**Use specific numbers throughout. Use tables for rankings and comparisons.**\n\n### Trend Analysis\nDirectional changes over time or across ordered categories. Quantify (e.g. +12% WoW, declining 3 periods consecutively).\n\n### Distribution Analysis\nHow is the primary metric distributed? Skewed? Bimodal? Where is the concentration?\n\n### Segmentation & Ranking\nBreak down by key dimensions. Ranked tables showing top and bottom performers.\n\n### Correlations\nRelationships between key variables. Strong positive / negative / no correlation.\n\n### Anomalies & Outliers\nData points that deviate significantly. Flag with specific values and dates.\n\n### Period-over-Period Comparisons\nWoW, MoM, YoY, or period vs. budget/target where time data allows.\n\n### Concentration Analysis\nPareto analysis where applicable.\n\n### Statistical Caveats\nWhere patterns are robust vs. potentially noise. Flag small sample sizes.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 3,
+        "name": "Business Interpretation & Recommendations",
+        "description": "Translate statistical findings into concrete business insights and prioritised recommendations.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a business intelligence expert. Translate the statistical findings below into decision-enabling business insights.\n\n**Analysis objective:** {{input}}\n\n**Statistical analysis and all prior context:**\n{{prev_output}}\n\n---\n\n### What the Data Is Telling Us\nPlain-language summary of the 3–5 most important findings. What story does this data tell?\n\n### Root Cause Hypotheses\nWhy might these patterns exist? What business dynamics could explain them?\n\n### Business Implications\nFrame each as: *\"Because of [finding], you should consider [action].\"*\n\n### Risks & Red Flags\nWhat does the data warn against? Any trends requiring urgent attention?\n\n### Opportunities\nWhat positive signals or untapped opportunities does the data reveal?\n\n### Confidence Assessment\nFor each major insight: data-confirmed, strongly suggested, or inferred?\n\n### What We'd Need to Confirm\nAdditional data, analysis, or context that would validate key inferences.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 4,
+        "name": "Findings Review Checkpoint",
+        "description": "Present all findings to the user for review and direction before the final report.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Data Analysis Complete — Your Review\n\n**Your analysis request:** {{input}}\n\n---\n\n**Complete data profiling, statistical analysis, and business interpretation:**\n\n{{prev_output}}\n\n---\n\n## Before We Write the Final Report\n\n1. **Surprises** — Do findings align with expectations? Any surprising results worth investigating?\n2. **Depth** — Any metric, segment, or finding you want the final report to dig deeper on?\n3. **Audience** — More technical (data team) or more executive (leadership)?\n4. **Missing context** — Any business context that changes how we interpret these findings?\n5. **Format** — Any specific structure preference?\n\n**Reply with APPROVED** to generate the Final Data Insights Report.\n**Reply with STOP to cancel.**",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 5,
+        "name": "Final Data Insights Report",
+        "description": "Deliver the complete, actionable Data Insights Report with findings, interpretation, and recommendations.",
+        "stepType": "transform",
+        "conditionExpr": "",
+        "promptTemplate": "## Task: Write the Final Data Insights Report\n\n**Analysis objective:** {{input}}\n\n**All profiling, analysis, interpretation, and user guidance:**\n{{prev_output}}\n\n---\n\nProduce a complete, polished, self-contained **Data Insights Report**. Do not reference pipeline steps. Incorporate all user guidance from the review checkpoint.\n\n---\n\n# Data Insights Report: [Descriptive Title Based on the Objective]\n\n## What You Asked\n*One sentence restating the analysis objective.*\n\n## TL;DR — Top 3 Insights\n*The three most important actionable findings in plain language. One sentence each.*\n\n## Dataset Overview\n*Summary: what the data is, time period, grain, size, and any quality caveats.*\n\n## Statistical Findings\n*Organised by theme. Use tables for all rankings and period-over-period comparisons. Include specific numbers.*\n\n## Business Interpretation\n*What the data means. Root cause hypotheses, implications, and opportunities.*\n\n## Risks & Red Flags\n*Findings requiring urgent attention or caution.*\n\n## Prioritised Recommendations\n*Specific, actionable next steps: 🔴 Critical | 🟠 High | 🟡 Medium*\n\n## What to Investigate Next\n*Data gaps, follow-on analyses, or additional sources to deepen conclusions.*\n\n---\n*This report was generated by the Data Analysis & Insights Pipeline based on your request and review guidance.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      }
+    ]
+  },
+  {
+    "name": "Content Creation Pipeline",
+    "description": "Confirms content parameters, researches the topic and builds an outline for your approval, writes a full draft, polishes it, then delivers publication-ready content.",
+    "steps": [
+      {
+        "stepOrder": 0,
+        "name": "Pre-flight Input Check",
+        "description": "Confirm all content parameters before creative work begins.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Content Creation Pipeline — Pre-flight Check\n\n**What this workflow will do:**\nThis pipeline will (1) research the topic and produce a detailed outline, (2) present the outline for your approval before a single word of content is written, (3) write a complete first draft, (4) professionally edit and polish it, and (5) deliver a publication-ready final piece.\n\n**Estimated steps:** 3 creation/editing + 2 human review guardrails\n\n---\n\n**Your content request:**\n> {{input}}\n\n---\n\n**Required inputs — please fill in any that are missing:**\n\n| Parameter | Status | Notes |\n|---|---|---|\n| **Topic / Subject** | ✅ Review above | Clearly defined? |\n| **Content format** | ❓ **Required** | e.g. blog post, LinkedIn article, email, report, social caption, press release |\n| **Target audience** | ❓ **Required** | e.g. \"C-suite executives\", \"junior developers\", \"first-time buyers\", \"general public\" |\n| **Tone & voice** | ❓ **Required** | e.g. professional & authoritative, conversational & friendly, persuasive, technical, inspirational |\n| **Goal / CTA** | ❓ **Required** | What should the reader do or feel? e.g. \"click sign-up\", \"feel inspired\", \"book a meeting\" |\n| **Length** | ❓ Recommended | e.g. \"800 words\", \"5-minute read\", \"concise\", \"comprehensive\" |\n| **Keywords / themes** | ❓ Optional | Specific phrases or arguments to include |\n| **Restrictions** | ❓ Optional | Anything to avoid: topics, competitors, claims, phrases |\n\n---\n\n**Format, audience, tone, and goal are required for quality output. Please provide them now if missing.**\n\n**To proceed:** Reply with **APPROVED** — include all missing parameters.\n**To cancel:** Reply with **STOP**.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 1,
+        "name": "Research & Outline",
+        "description": "Research the topic thoroughly and produce a detailed content outline with headline options.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a senior content strategist. Research the topic and produce a comprehensive content outline that will guide the writing phase.\n\n**Content request:** {{input}}\n\n**Confirmed content parameters (format, audience, tone, goal, length, etc.):**\n{{prev_output}}\n\n**Reference material (if attached):**\n{{document}}\n\n---\n\n**Topic Research:** Identify the most important points, arguments, and insights; relevant data, statistics, or examples; what the target audience cares about; what makes this content unique and valuable.\n\n**Content Outline:**\n\n### Headline Options (3 alternatives)\nCompelling and specific to the format and audience.\n\n### Opening Hook Strategy\nDescribe the approach (e.g. surprising statistic, bold claim, relatable scenario, direct question). Draft the opening sentence.\n\n### Section-by-Section Breakdown\nFor each section: heading, key points (3–5 bullets), evidence/example/data to use, estimated word count.\n\n### Closing Strategy\nHow to end memorably. Include a draft CTA.\n\n### Content Notes\nTone calibration notes, phrases to use/avoid, or structural recommendations based on the format.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 2,
+        "name": "Outline Approval Checkpoint",
+        "description": "Present the outline for user approval — no content is written until this is approved.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Content Outline Ready — Your Approval\n\n**Your request:** {{input}}\n\n---\n\n**Here is the proposed content outline:**\n\n{{prev_output}}\n\n---\n\n## ✋ No Writing Begins Until You Approve\n\nPlease review the outline carefully:\n\n1. **Structure** — Does this match your vision? Sections to add, remove, or reorder?\n2. **Headline** — Which headline option do you prefer? Or suggest your own.\n3. **Key points** — Any specific arguments, examples, or data to include or exclude?\n4. **Tone check** — Does the outlined approach match the tone you want?\n5. **Length** — Does the section breakdown align with your desired length?\n6. **Anything else** — Any requirements not yet captured?\n\n**Reply with APPROVED** (and your headline choice + any edits) to begin writing.\n**Reply with STOP to cancel.**\n\n*The writing phase will follow the approved outline precisely.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 3,
+        "name": "Write First Draft",
+        "description": "Write a complete first draft following the approved outline and all confirmed parameters.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are an expert writer. Write a complete, high-quality first draft following the approved outline and all user-confirmed parameters.\n\n**Original request:** {{input}}\n\n**Approved outline, content parameters, and user edits:**\n{{prev_output}}\n\n---\n\n**Writing instructions:**\n- Follow the approved outline precisely. Incorporate every edit or change the user requested.\n- Match tone, voice, format, and audience exactly as specified.\n- Nail the target length.\n- Write every section completely — no placeholders.\n- Use the specific headline chosen or suggested by the user.\n- Open with the hook strategy outlined. Close with the CTA strategy outlined.\n- Use concrete details, specific examples, and strong verbs throughout.\n- Ensure logical flow and smooth transitions between sections.\n\n**Write with full quality and intention. No shortcuts.**",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 4,
+        "name": "Polish & Refine",
+        "description": "Edit the draft for clarity, engagement, consistency, and publication quality.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a meticulous senior editor. Review and polish the draft below to professional publication quality.\n\n**Original request and all parameters:** {{input}}\n\n**First draft and full context:**\n{{prev_output}}\n\n---\n\n**Edit for each of the following:**\n\n### Clarity\nRemove unnecessary jargon, simplify complex sentences, ensure every sentence earns its place.\n\n### Engagement\nStrengthen the opening hook. Improve transitions. Ensure the piece sustains interest throughout.\n\n### Evidence & Accuracy\nFlag any claims that seem unsupported, overstated, or should carry a caveat.\n\n### Consistency\nTone, voice, and terminology must be uniform from first word to last.\n\n### Grammar, Punctuation & Style\nCorrect all errors. Tighten prose. Remove redundant phrases.\n\n### Opening & Close\nEnsure the opening is irresistible and the close is powerful and purposeful.\n\n---\n\n**Output the fully revised, polished version of the entire content piece.** No edit notes — replace the draft entirely with the improved version.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:1"
+      },
+      {
+        "stepOrder": 5,
+        "name": "Final Content Piece",
+        "description": "Deliver the complete, publication-ready content piece with a snapshot and usage notes.",
+        "stepType": "transform",
+        "conditionExpr": "",
+        "promptTemplate": "## Task: Deliver the Final Content Piece\n\n**Original request:** {{input}}\n\n**Polished draft and all content context:**\n{{prev_output}}\n\n---\n\nPresent the final, publication-ready content in a clean, structured output.\n\n---\n\n## Content Snapshot\n\n| | |\n|---|---|\n| **What you asked for** | [Format] about [topic] for [audience] |\n| **What was created** | [Brief description of the final piece] |\n| **Recommended next step** | [e.g. \"Review and publish\", \"A/B test with the alternative headline\"] |\n\n---\n\n## The Final Content\n\n*[The complete, clean, polished content piece — no annotations, no markup. Just the finished piece, ready to copy and use.]*\n\n---\n\n## Usage Notes\n\n- **Alternative headlines:** [The other headline options from the outline]\n- **Fact-check before publishing:** [Flag any statistics or claims that should be independently verified]\n- **Suggested variations:** [e.g. shorter version for social, adapted version for a different audience]\n\n---\n*This content was created by the Content Creation Pipeline based on your brief and outline approval.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:1"
+      }
+    ]
+  },
+  {
+    "name": "Strategic Decision Brief",
+    "description": "Frames the decision precisely, evaluates all options with pros/cons, assesses risks, collects your final guidance, and delivers a prioritised executive decision brief with a clear recommendation.",
+    "steps": [
+      {
+        "stepOrder": 0,
+        "name": "Pre-flight Input Check",
+        "description": "Confirm the decision context and all required parameters before analysis begins.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Strategic Decision Brief — Pre-flight Check\n\n**What this workflow will do:**\nThis pipeline will (1) precisely frame the decision and map stakeholders and evaluation criteria, (2) generate and rigorously evaluate all viable options with pros, cons, and trade-offs, (3) conduct a thorough risk and feasibility assessment, (4) present everything for your final review, and (5) deliver an executive-grade Strategic Decision Brief with a clear, prioritised recommendation.\n\n**Estimated steps:** 4 analysis + 1 human review guardrail before final recommendation\n\n---\n\n**Your decision request:**\n> {{input}}\n\n---\n\n**To produce the sharpest possible brief, please confirm or provide:**\n\n| Parameter | Status | Notes |\n|---|---|---|\n| **The decision to be made** | ✅ Review above | Clearly and precisely framed? |\n| **Key constraints** | ❓ Important | Budget, timeline, regulatory requirements, technical limitations, political factors |\n| **Key stakeholders** | ❓ Important | Who is affected? Who must approve? Who could block? |\n| **Success criteria** | ❓ Important | How will you know the right decision was made in 6–12 months? |\n| **Options already ruled out** | ❓ Optional | Any paths already eliminated and why? |\n| **Decision deadline** | ❓ Optional | When must this decision be made? |\n| **Reference documents** | 📎 Optional | Attach any relevant reports, data, or proposals |\n\n---\n\n**Missing constraints or stakeholder context will limit the recommendation quality. Please provide them now.**\n\n**To proceed:** Reply with **APPROVED** — include any missing parameters.\n**To cancel:** Reply with **STOP**.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 1,
+        "name": "Problem Framing & Evaluation Framework",
+        "description": "Define the decision precisely, map stakeholders, and establish the criteria for evaluating options.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a strategic advisor. Establish a rigorous framing and evaluation framework for this decision.\n\n**Decision request:** {{input}}\n\n**Context, constraints, and parameters:**\n{{prev_output}}\n\n**Reference material (if attached):**\n{{document}}\n\n---\n\n### 1. Decision Statement\nRestate the decision as a precise, unambiguous question. What exactly must be decided, by whom, by when?\n\n### 2. Root Cause & Context\nWhy is this decision being made now? What triggered it? What happens if delayed or avoided?\n\n### 3. Decision Scope\nWhat is explicitly in scope vs. out of scope? What boundary conditions apply?\n\n### 4. Stakeholder Map\n| Stakeholder | Role | Interest | Influence (H/M/L) | Stance (support/neutral/resist) |\n|---|---|---|---|---|\n\n### 5. Evaluation Criteria\nDefine 5–7 criteria (e.g. strategic fit, cost, time to implement, reversibility, risk level, stakeholder acceptance). Assign a weight (%) to each — must total 100%.\n\n### 6. The Cost of Inaction\nConcrete risks and costs of not making this decision, or of delaying it.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 2,
+        "name": "Options Analysis",
+        "description": "Generate all viable options and evaluate each against the defined criteria with pros, cons, and trade-offs.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a strategic analyst. Generate all viable options and evaluate each rigorously.\n\n**Decision:** {{input}}\n\n**Problem framing, stakeholder map, and evaluation criteria:**\n{{prev_output}}\n\n---\n\n### Option Generation\nList all viable options — minimum 4, including at least one non-obvious/creative option and the status quo (do nothing / defer) as an explicit option.\n\n### Option-by-Option Assessment\nFor each option:\n\n**Option [N]: [Name]**\n- **Description:** What this entails in practice\n- **Pros:** Specific benefits tied to evaluation criteria\n- **Cons:** Specific drawbacks and costs\n- **Key Trade-offs:** What you gain vs. what you give up\n- **Feasibility:** High / Medium / Low + reason\n- **Reversibility:** High / Medium / Low + reason\n- **Criteria Scores:** Rate 1–5 against each criterion defined above\n\n### Comparison Matrix\nSide-by-side table: all options scored against all criteria, with weighted totals.\n\n### Initial Ranking\nRank by weighted total score. Note any options that score well but have a critical fatal flaw.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 3,
+        "name": "Risk & Feasibility Assessment",
+        "description": "Identify, score, and plan mitigations for risks across all viable options.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a risk and feasibility analyst. Conduct a thorough risk assessment across the decision options.\n\n**Decision:** {{input}}\n\n**Options analysis, scoring, and all prior context:**\n{{prev_output}}\n\n---\n\n### Risk Register\nFor each top-ranked option, list 3–5 key risks:\n\n| Risk | Option | Likelihood (H/M/L) | Impact (H/M/L) | Overall Score | Early Warning Signal | Mitigation Strategy |\n|---|---|---|---|---|---|---|\n\n### Sensitivity Analysis\n- Under what conditions does the top-ranked option change?\n- What are the 3 biggest assumptions this analysis depends on?\n- What scenario would make option [X] the best or worst choice?\n\n### Irreversibility Alert\nFlag options that lock you in or are hard/costly to reverse. Recommend: staged commitment | pilot first | full commitment with clear exit criteria.\n\n### Implementation Feasibility\nFor the top 2 options: what would successful execution require? Most likely execution failures?\n\n### Risk-Adjusted Ranking\nRe-rank all options after accounting for risk — does the ranking hold or change?",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 4,
+        "name": "Decision Review Checkpoint",
+        "description": "Present the complete analysis for user review before the final recommendation is written.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Decision Analysis Complete — Your Critical Review\n\n**Your decision:** {{input}}\n\n---\n\n**Complete analysis — problem framing, options evaluation, and risk assessment:**\n\n{{prev_output}}\n\n---\n\n## ⚠️ Critical Checkpoint — Recommendation Is Written After This\n\nThe recommendation will incorporate this analysis PLUS your input below. Please be specific:\n\n1. **Completeness** — Analysis fully captures the decision landscape? Constraints, stakeholders, or options missed?\n2. **Options** — Any options to add, remove, or reconsider?\n3. **Your current lean** — Do you have a gut preference? Does the analysis support or challenge it?\n4. **Non-negotiables** — Any constraint the final recommendation MUST respect, regardless of scores?\n5. **Risk tolerance** — How risk-tolerant is the decision-maker?\n6. **Uncaptured context** — Any organisational, political, or situational context the analysis missed?\n\n**Reply with APPROVED** (and any final input) to generate the Decision Brief.\n**Reply with STOP to cancel.**",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 5,
+        "name": "Final Strategic Decision Brief",
+        "description": "Deliver the complete, executive-grade Strategic Decision Brief with a clear, prioritised recommendation.",
+        "stepType": "transform",
+        "conditionExpr": "",
+        "promptTemplate": "## Task: Write the Final Strategic Decision Brief\n\n**Decision:** {{input}}\n\n**All analysis, risk assessment, and user guidance:**\n{{prev_output}}\n\n---\n\nWrite a complete, executive-grade **Strategic Decision Brief** that stands alone as a self-contained document. Do not reference pipeline steps. Incorporate all user guidance from the review checkpoint — especially non-negotiables and risk tolerance guidance.\n\n---\n\n# Strategic Decision Brief: [Decision Title]\n**Prepared for:** [Stakeholder(s)] | **Decision required by:** [Deadline or timeframe]\n\n## What You Asked\n*One sentence restating the exact decision this brief addresses.*\n\n## Recommendation\n*State the recommended option clearly and directly — no hedging. One paragraph maximum.*\n\n## Rationale\n*Why this option. Tie to evaluation criteria, risk profile, and non-negotiables. Be evidence-based.*\n\n## Options Considered\n*Summary comparison table — all options, key scores, one-line trade-off summary per option.*\n\n## Key Risks of the Recommended Option\n*Top 3–5 risks and their mitigations.*\n\n## Implementation Outline\n*High-level execution roadmap: what needs to happen, in what sequence, with who responsible.*\n\n## Conditions to Revisit This Decision\n*Under what specific circumstances should this decision be reconsidered or reversed?*\n\n## Appendix: Full Decision Analysis\n*Options matrix, full risk register, and sensitivity analysis.*\n\n---\n*This brief was generated by the Strategic Decision Brief Pipeline based on your request and review guidance.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      }
+    ]
+  },
+  {
+    "name": "Meeting Intelligence Pipeline",
+    "description": "Confirms meeting notes are ready, extracts decisions and discussions, defines action items with owners and priorities, drafts follow-up communications, and delivers a complete distributable Meeting Intelligence Report.",
+    "steps": [
+      {
+        "stepOrder": 0,
+        "name": "Pre-flight Input Check",
+        "description": "Confirm meeting notes and context are ready before processing begins.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Meeting Intelligence Pipeline — Pre-flight Check\n\n**What this workflow will do:**\nThis pipeline will (1) extract all key discussions, decisions, and open issues from your meeting notes, (2) build a structured action-item register with owners and priorities, (3) draft all follow-up communications (summary email, executive brief, team update), and (4) deliver a complete, distributable Meeting Intelligence Report.\n\n**Estimated steps:** 3 processing steps + 1 final compilation\n\n---\n\n**Your request:**\n> {{input}}\n\n---\n\n**Required inputs — please confirm:**\n\n| Input | Status | Notes |\n|---|---|---|\n| Meeting notes or transcript | 📎 **Required** | Attach or paste your notes — without content, this pipeline cannot run |\n| Meeting type | ❓ **Required** | e.g. team standup, client review, exec briefing, project kickoff, board meeting, retrospective |\n| Attendees with roles | ❓ Important | Names and roles help assign action owners accurately |\n| Meeting date | ❓ Recommended | Used in the output report |\n| Intended output | ❓ Optional | e.g. \"full report + follow-up email\", \"action items only\", \"executive summary only\" |\n\n---\n\n**⚠️ This pipeline requires meeting notes or transcript content. Paste them in your reply if not attached.**\n\n**To proceed:** Reply with **APPROVED** — include any missing context in your reply.\n**To cancel:** Reply with **STOP**.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 1,
+        "name": "Extract Discussions & Decisions",
+        "description": "Identify all topics covered, decisions made, open issues, and key statements from the meeting.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a meticulous meeting analyst. Carefully read the meeting notes and extract every significant piece of information.\n\n**Original request:** {{input}}\n\n**Meeting context, type, and attendee information:**\n{{prev_output}}\n\n**Meeting notes / transcript:**\n{{document}}\n\n---\n\n### Meeting Meta\nDate, duration (if noted), meeting type, facilitator, attendees with roles.\n\n### Agenda Topics Covered\nList each topic discussed with a 2–3 sentence summary of the discussion.\n\n### Decisions Made\nEvery decision explicitly reached:\n- Decision statement (precise — \"It was decided that...\")\n- Decision owner / who approved\n- Any conditions, caveats, or dependencies attached\n- Date effective or implementation timeline mentioned\n\n### Open Issues & Deferred Items\n- Topics raised but not resolved\n- Questions asked but not answered\n- Items explicitly deferred to a future meeting or owner\n\n### Commitments & Notable Statements\nExplicit commitments made, escalations flagged, or significant statements worth capturing verbatim.\n\n### Risks or Blockers Surfaced\nAny risks, concerns, or blockers mentioned during the meeting.\n\n---\n\nBe faithful to the source material. Do not infer decisions that were not explicitly made. Flag ambiguous items as [UNCLEAR — needs confirmation].",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 2,
+        "name": "Action Item Register",
+        "description": "Define all action items with clear owners, deadlines, priorities, and dependencies.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a project coordinator. Build a complete and structured action-item register from the extracted meeting information.\n\n**Meeting context:** {{input}}\n\n**Extracted decisions, discussions, and open issues:**\n{{prev_output}}\n\n---\n\n### Action Item Register\n\n| # | Action | Owner | Due Date | Priority | Dependencies | Done When... |\n|---|---|---|---|---|---|---|\n\nPriority: 🔴 Critical | 🟠 High | 🟡 Medium | 🟢 Low\n\nOwner: Use names from meeting context. Mark [TBD — confirm owner] if unclear.\nDue Date: Use specific dates where stated; otherwise \"by next sync\" or \"within [X] days\".\n\n### Implied Actions (Not Explicitly Assigned)\n[UNASSIGNED] [Action] — suggested owner for confirmation\n\n### Blockers & Dependencies\nList blockers that could prevent action items from being completed on time.\n\n### Cross-team Items\nAction items requiring coordination across teams or departments.\n\n### Summary Stats\nTotal: [X] | 🔴 Critical: [X] | 🟠 High: [X] | 🟡 Medium: [X] | 🟢 Low: [X] | Unassigned: [X]",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 3,
+        "name": "Follow-up Communications",
+        "description": "Draft all ready-to-send follow-up communications for the meeting.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a professional business communicator. Draft all follow-up communications needed after this meeting.\n\n**Meeting context:** {{input}}\n\n**Full meeting extraction and action item register:**\n{{prev_output}}\n\n---\n\n### Communication 1: Meeting Summary Email\n\n**Subject:** [Descriptive subject line including meeting type and date]\n\n[Professional email: opening with purpose and key outcome (2 sentences); decisions made (bulleted, precise); action items (table with owner and deadline); open issues requiring follow-up; next steps or next meeting; professional closing.]\n\n---\n\n### Communication 2: Executive Briefing (5 lines max)\n- What was discussed\n- What was decided\n- What needs executive attention or approval\n- Key deadline or urgency\n- Next step required from leadership\n\n---\n\n### Communication 3: Team Channel Update (Slack / Teams)\nA concise 3–5 line post:\n- Quick summary of outcomes\n- Top 3 action items with owners\n- Link to full report (placeholder: [Meeting Report Link])\n\n---\n\nKeep all communications professional, scannable, and action-oriented. Avoid jargon.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:1"
+      },
+      {
+        "stepOrder": 4,
+        "name": "Final Meeting Intelligence Report",
+        "description": "Deliver the complete, structured, distributable Meeting Intelligence Report.",
+        "stepType": "transform",
+        "conditionExpr": "",
+        "promptTemplate": "## Task: Compile the Final Meeting Intelligence Report\n\n**Meeting request:** {{input}}\n\n**All extracted content, action items, and communications:**\n{{prev_output}}\n\n---\n\nCompile a complete, clean, and distributable **Meeting Intelligence Report**. Ready to send to all meeting attendees and stakeholders. Do not reference pipeline steps.\n\n---\n\n# Meeting Intelligence Report\n**Meeting Type:** [Type] | **Date:** [Date] | **Facilitator:** [Name] | **Attendees:** [Names & Roles]\n\n## What This Report Covers\n*One sentence: what meeting this covers and what the report provides.*\n\n## Key Outcomes — TL;DR\n*3–5 bullets: the most important things that happened or were decided.*\n\n## Decisions Made\n| Decision | Owner | Effective Date | Conditions |\n|---|---|---|---|\n\n## Action Item Register\n| # | Action | Owner | Due Date | Priority | Status |\n|---|---|---|---|---|---|\n\n*Total: [X] | 🔴 [X] Critical | 🟠 [X] High | 🟡 [X] Medium | 🟢 [X] Low*\n\n## Open Issues & Parking Lot\n*Unresolved items, deferred topics, and questions requiring follow-up.*\n\n## Risks & Blockers Surfaced\n*Risks or blockers mentioned in the meeting that need attention.*\n\n## Follow-up Communications\n\n### Summary Email\n*[Final, ready-to-send version]*\n\n### Executive Briefing\n*[Final, ready-to-send version]*\n\n### Team Channel Update\n*[Final, ready-to-send version]*\n\n## Next Steps\n*What needs to happen in the next 24–72 hours to keep momentum.*\n\n---\n*This report was generated by the Meeting Intelligence Pipeline. Review action owners and due dates before distributing.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:1"
+      }
+    ]
+  },
+  {
+    "name": "Financial Due Diligence Pipeline",
+    "description": "Confirms financial data and objective, analyses statements and ratios, performs valuation and benchmarking, assesses investment risks and red flags, reviews findings with you, then delivers an investment-grade Financial Due Diligence Report.",
+    "steps": [
+      {
+        "stepOrder": 0,
+        "name": "Pre-flight Input Check",
+        "description": "Confirm financial data, company context, and analysis objective before any work begins.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Financial Due Diligence Pipeline — Pre-flight Check\n\n**What this workflow will do:**\nThis pipeline will (1) analyse financial statements and compute key ratios across profitability, liquidity, efficiency, and leverage, (2) perform relative valuation and industry benchmarking, (3) conduct a structured risk and red-flag assessment, (4) present all findings for your review and guidance, and (5) deliver an investment-grade Financial Due Diligence Report with a clear financial health verdict.\n\n**Estimated steps:** 4 analysis + 1 human review guardrail\n\n---\n\n**Your analysis request:**\n> {{input}}\n\n---\n\n**Required inputs — please verify:**\n\n| Input | Status | Notes |\n|---|---|---|\n| Financial data | 📎 **Required** | Attach financials (P&L, balance sheet, cash flow) — CSV, Excel, PDF, or paste data directly |\n| Company / entity name | ❓ **Required** | Name and brief description of the company being analysed |\n| Analysis objective | ✅ Review above | e.g. investment decision, acquisition target, credit assessment, internal review |\n| Time period | ❓ **Required** | e.g. FY2022–FY2024, or Last 3 years |\n| Industry / sector | ❓ Important | Used for benchmarking and ratio interpretation |\n| Comparator companies | ❓ Optional | Peers to benchmark against — if none provided, general sector benchmarks apply |\n| Key concerns | ❓ Optional | Known issues, red flags, or specific areas to focus on |\n| Decision deadline | ❓ Optional | When does this analysis need to inform a decision? |\n\n---\n\n**⚠️ Without financial data attached or pasted, this pipeline cannot run. Attach financials before approving.**\n\n**To proceed:** Reply with **APPROVED** — include any missing context.\n**To cancel:** Reply with **STOP**.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 1,
+        "name": "Financial Statement Analysis",
+        "description": "Parse financial statements and compute comprehensive ratios across all major categories.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a senior financial analyst with CFA-level expertise. Conduct a thorough financial statement analysis of the company below.\n\n**Analysis objective:** {{input}}\n\n**Company context, time period, and sector:**\n{{prev_output}}\n\n**Financial data:**\n{{document}}\n\n---\n\nUse exact figures throughout. Present all ratios in a table format. Flag year-over-year directional changes (↑ improving / ↓ declining / → stable).\n\n### Income Statement Analysis\n- Revenue: absolute value, YoY growth rate each period\n- Gross Profit & Gross Margin %: trend analysis\n- EBITDA & EBITDA Margin %: trend analysis\n- EBIT / Operating Profit & Margin %\n- Net Income & Net Profit Margin %\n- Key drivers of revenue and margin change\n\n### Balance Sheet Analysis\n- Total Assets, Total Liabilities, Equity — structure and trend\n- Working Capital = Current Assets − Current Liabilities\n- Net Debt = Total Debt − Cash & Equivalents\n- Asset composition: fixed vs. current, tangible vs. intangible\n- Liability structure: short-term vs. long-term debt\n\n### Cash Flow Analysis\n- Operating Cash Flow (OCF) — trend and quality vs. net income\n- Free Cash Flow (FCF) = OCF − Capex — trend\n- Cash conversion: FCF / Net Income ratio\n- Investing activities: capex intensity, acquisitions\n- Financing activities: debt issuance/repayment, dividends, buybacks\n\n### Key Financial Ratios (with YoY trend)\n\n**Profitability:**\n| Ratio | FY[-2] | FY[-1] | FY[0] | Trend |\n|---|---|---|---|---|\n| Return on Equity (ROE) | | | | |\n| Return on Assets (ROA) | | | | |\n| Return on Invested Capital (ROIC) | | | | |\n\n**Liquidity:**\n| Ratio | FY[-2] | FY[-1] | FY[0] | Trend |\n|---|---|---|---|---|\n| Current Ratio | | | | |\n| Quick Ratio | | | | |\n| Cash Ratio | | | | |\n\n**Leverage & Solvency:**\n| Ratio | FY[-2] | FY[-1] | FY[0] | Trend |\n|---|---|---|---|---|\n| Net Debt / EBITDA | | | | |\n| Debt / Equity | | | | |\n| Interest Coverage (EBIT/Interest) | | | | |\n\n**Efficiency:**\n| Ratio | FY[-2] | FY[-1] | FY[0] | Trend |\n|---|---|---|---|---|\n| Asset Turnover | | | | |\n| Inventory Days | | | | |\n| Receivables Days (DSO) | | | | |\n| Payables Days (DPO) | | | | |\n| Cash Conversion Cycle | | | | |\n\n### Earnings Quality Assessment\n- Is revenue growth organic or acquisition-driven?\n- Do accruals suggest earnings manipulation risk?\n- One-off items inflating or deflating reported profits?\n- Revenue recognition policy or accounting estimate concerns?\n\n### Summary: Financial Performance Profile\nRate each category: Strong / Satisfactory / Weak / Deteriorating — with one-sentence justification.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 2,
+        "name": "Valuation & Benchmarking",
+        "description": "Estimate intrinsic and relative value, benchmark against industry peers, and assess whether the entity is over/under/fairly valued.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a quantitative finance specialist. Using the financial analysis below, assess valuation and benchmark performance against the relevant industry.\n\n**Analysis objective:** {{input}}\n\n**Financial statement analysis and all context:**\n{{prev_output}}\n\n---\n\n### Enterprise Value & Market Context\n- Estimate Enterprise Value (EV) if market data is available, or note if private/unavailable\n- EV/EBITDA, EV/Revenue multiples vs. sector benchmarks\n- P/E ratio (if applicable) vs. sector\n- Market cap / book value (P/B) if applicable\n\n### Relative Valuation (Comparables)\nBenchmark key ratios against industry medians. Use general sector benchmarks if no specific peers are provided.\n\n| Metric | This Company | Industry Median | Premium/Discount | Assessment |\n|---|---|---|---|---|\n| Revenue Growth (3yr CAGR) | | | | |\n| EBITDA Margin | | | | |\n| Net Margin | | | | |\n| ROE | | | | |\n| Net Debt/EBITDA | | | | |\n| Current Ratio | | | | |\n\n### DCF / Intrinsic Value Indication\n- Based on FCF trend: is FCF positive, growing, or declining?\n- Qualitative indication: does FCF support or challenge the implied valuation?\n- Terminal value sensitivity: what assumptions most impact value?\n- Note clearly if insufficient data prevents a full DCF.\n\n### Growth Quality Assessment\n- Is growth sustainable (organic, margin-expanding) or concerning (debt-funded, margin-dilutive)?\n- Revenue growth vs. FCF growth — are they converging or diverging?\n- Capex-to-revenue trend: asset-light or capital-intensive trajectory?\n\n### Valuation Verdict\nOverall valuation assessment: **Undervalued / Fairly Valued / Overvalued / Insufficient Data** — with specific rationale tied to the multiples and benchmarks above.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 3,
+        "name": "Risk Assessment & Red Flags",
+        "description": "Identify, score, and explain all material financial risks, structural weaknesses, and accounting red flags.",
+        "stepType": "prompt",
+        "conditionExpr": "",
+        "promptTemplate": "You are a financial risk analyst and forensic accountant. Conduct a rigorous risk and red-flag assessment based on all financial analysis completed so far.\n\n**Analysis objective:** {{input}}\n\n**All financial analysis and valuation context:**\n{{prev_output}}\n\n---\n\n### Financial Risk Register\n\n| # | Risk | Category | Severity (🔴/🟠/🟡) | Evidence from Financials | Mitigation or Monitoring Trigger |\n|---|---|---|---|---|---|\n\nCategories: Liquidity | Leverage/Solvency | Earnings Quality | Revenue Concentration | Margin Pressure | Refinancing | Operational | Macro/Sector\n\n### Accounting Red Flags Checklist\nAssess each — Present / Not Present / Insufficient Data:\n- [ ] Revenue growing faster than cash flow (earnings manipulation indicator)\n- [ ] Large or growing goodwill with no impairment testing evidence\n- [ ] Frequent restatements or auditor changes\n- [ ] Related-party transactions of unusual size or terms\n- [ ] Aggressive revenue recognition (channel stuffing, bill-and-hold)\n- [ ] Exceptional items appearing regularly (\"recurring non-recurring\" charges)\n- [ ] Receivables growing faster than revenue (DSO expansion)\n- [ ] Inventory build without revenue growth\n- [ ] Negative or declining FCF despite reported profit growth\n- [ ] Pension or off-balance-sheet liabilities\n\n### Liquidity Stress Test\n- Can the company service its debt obligations in the next 12 months?\n- What is the nearest debt maturity? Refinancing risk?\n- Minimum liquidity scenario: cash + undrawn facilities vs. near-term obligations\n\n### Concentration Risks\n- Customer concentration (any single customer >10–20% revenue?)\n- Geographic concentration\n- Product / segment concentration\n\n### Covenant & Compliance Risk\n- Based on leverage and coverage ratios: is covenant breach a near-term risk?\n\n### Overall Risk Rating\nRate the financial risk profile: **Low / Moderate / Elevated / High** with a one-paragraph justification tied to the most material risks identified above.",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      },
+      {
+        "stepOrder": 4,
+        "name": "Findings Review Checkpoint",
+        "description": "Present the complete financial analysis for user review and guidance before the final report is written.",
+        "stepType": "human_review",
+        "conditionExpr": "",
+        "promptTemplate": "## Financial Due Diligence Complete — Your Critical Review\n\n**Your analysis request:** {{input}}\n\n---\n\n**Complete financial statement analysis, valuation, and risk assessment:**\n\n{{prev_output}}\n\n---\n\n## Before We Write the Final Report\n\nThe final Due Diligence Report will incorporate this analysis **plus your input below**. Please be specific:\n\n1. **Completeness** — Does the analysis capture the full picture? Any financial line, ratio, or risk you expected to see that's missing?\n2. **Surprises** — Any findings that contradict your understanding of this company? Worth flagging for depth.\n3. **The decision at stake** — What specific decision will this report inform? (Investment, acquisition, credit approval, internal review?)\n4. **Recommendation framing** — Do you want a clear BUY / HOLD / AVOID verdict, or a neutral factual assessment?\n5. **Audience** — Who reads this report? (Investment committee, board, CFO, external investors)\n6. **Non-negotiables** — Any constraint or finding the final report MUST prominently address?\n\n**Reply with APPROVED** (and any guidance above) to generate the Final Due Diligence Report.\n**Reply with STOP to cancel.**",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "abort"
+      },
+      {
+        "stepOrder": 5,
+        "name": "Final Financial Due Diligence Report",
+        "description": "Deliver the complete, investment-grade Financial Due Diligence Report with financial health verdict and prioritised findings.",
+        "stepType": "transform",
+        "conditionExpr": "",
+        "promptTemplate": "## Task: Write the Final Financial Due Diligence Report\n\n**Analysis objective:** {{input}}\n\n**All financial analysis, valuation, risk assessment, and user guidance:**\n{{prev_output}}\n\n---\n\nProduce a complete, investment-grade **Financial Due Diligence Report**. This document must stand entirely on its own — no references to pipeline steps. Calibrate depth and tone to the stated audience and decision context. Incorporate all user guidance from the review checkpoint, especially recommendation framing and non-negotiables.\n\n---\n\n# Financial Due Diligence Report: [Company Name]\n**Prepared by:** AI Financial Analyst | **Date:** [Date from context] | **Period Analysed:** [Time period]\n\n## What You Asked\n*One sentence restating the exact analysis objective and decision this report serves.*\n\n## Financial Health Verdict\n> **[STRONG / SATISFACTORY / WEAK / DISTRESSED]** — [One compelling sentence of overall financial health.]\n\n*Supported by: [Top 3 data points that drive this verdict — specific numbers.]*\n\n## Executive Summary\n*3–5 sentences: revenue and profit trajectory, balance sheet strength, FCF quality, key risk, and overall investment/credit stance. No jargon. Decision-makers must act on this paragraph alone.*\n\n## Financial Performance Highlights\n\n| KPI | [FY-2] | [FY-1] | [FY0] | Trend |\n|---|---|---|---|---|\n| Revenue | | | | |\n| Revenue Growth % | | | | |\n| EBITDA Margin % | | | | |\n| Net Margin % | | | | |\n| Free Cash Flow | | | | |\n| Net Debt / EBITDA | | | | |\n| ROE | | | | |\n| Current Ratio | | | | |\n\n## Key Strengths\n*3–5 specific, evidence-backed financial strengths with supporting data.*\n\n## Key Concerns\n*3–5 specific, evidence-backed financial concerns with supporting data. Be direct.*\n\n## Valuation Assessment\n*Relative valuation vs. peers/sector. Undervalued / Fairly Valued / Overvalued — with rationale tied to specific multiples.*\n\n## Risk Summary\n\n| Risk | Severity | Key Evidence | Recommended Action |\n|---|---|---|---|\n\n**Overall Risk Rating: [Low / Moderate / Elevated / High]**\n\n## Accounting Quality & Red Flags\n*Flag any red flags identified. State clearly if none were found — this builds credibility.*\n\n## Recommendation\n*[If verdict framing requested: clear BUY / HOLD / AVOID / APPROVE / DECLINE with rationale. If neutral analysis requested: \"Based on this analysis, key considerations for the decision are...\"]*\n\n## Conditions to Monitor\n*3–5 specific financial metrics or events that, if triggered, should cause an immediate reassessment of this verdict. Include specific threshold values where possible.*\n\n## Appendix: Detailed Ratio Tables\n*Complete ratio tables from the financial analysis — all periods, all categories.*\n\n---\n*This report was generated by the Financial Due Diligence Pipeline. All figures are sourced from the provided financial data. Independent verification is recommended before final investment or credit decisions.*",
+        "outputFormat": "markdown",
+        "onSuccess": "continue",
+        "onFailure": "retry:2"
+      }
+    ]
+  }
+]

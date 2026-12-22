@@ -1,0 +1,91 @@
+---
+title: 'How MIRA Works'
+description: 'The agent harness around your model: two reasoning engines, tools, memory and local data — and how to choose an engine.'
+icon: 'brain'
+---
+
+A language model on its own produces one response to one prompt. It cannot run code, check its work, call your tools or remember what it learned last week. MIRA is the **harness** that adds those things around whichever model you choose.
+
+## The harness
+
+```mermaid
+flowchart TB
+  You["You — chat, skills, workflows, boards"] --> Harness
+  subgraph Harness["MIRA (on your machine)"]
+    direction TB
+    NAE["Native Agent Engine<br/>plan · sub-agents · reflect"]
+    RLM["RLM Engine<br/>write code · run · verify"]
+    Tools["Tools<br/>MCP servers · Python REPL · file generation"]
+    Mem["Memory & context<br/>compaction · learned preferences · lessons"]
+    Data["Local data<br/>SQLite · documents · board cache · credentials"]
+    NAE --> Tools
+    RLM --> Tools
+    NAE --> Mem
+    Tools --> Data
+  end
+  Harness -->|prompts + context| Provider["Model provider<br/>Anthropic · OpenAI · Bedrock · Ollama"]
+```
+
+Everything inside the box runs on your machine. Only the prompts and context that an engine sends to your model provider leave it — and with Ollama, the provider is on your machine too. See [Privacy & Data](/core-concepts/privacy-and-data) for the full list of network calls.
+
+## Two engines
+
+MIRA ships with two reasoning engines that take different approaches to the same question.
+
+<CardGroup cols={2}>
+  <Card title="Native Agent Engine (NAE)" icon="cpu" href="/core-concepts/native-agent-engine">
+    Assesses the task, then answers directly or plans steps and runs up to four sub-agents. Manages
+    a token budget, compacts long conversations and learns your preferences.
+  </Card>
+  <Card title="RLM Engine" icon="terminal" href="/core-concepts/rlm-engine">
+    Writes Python, runs it in a local REPL, observes the result and iterates. Every step is visible
+    in the REPL console, so you can check how a number was produced.
+  </Card>
+</CardGroup>
+
+## What each engine supports
+
+| Capability                              |             NAE              |       RLM        |
+| --------------------------------------- | :--------------------------: | :--------------: |
+| Skills                                  |              ✅              |        ✅        |
+| Workflows                               |              ✅              |        ✅        |
+| Document context                        |              ✅              |        ✅        |
+| MCP tools                               |              ✅              |        ✅        |
+| Python code execution                   | ✅ (`code_interpreter` tool) | ✅ (every query) |
+| Live REPL console                       |              —               |        ✅        |
+| Planning and sub-agents                 |              ✅              |        —         |
+| Context compaction and memory           |              ✅              |        —         |
+| File generation (PDF, DOCX, XLSX, PPTX) |              ✅              |        —         |
+| Board Q&A                               |              ✅              |        —         |
+
+## Choosing an engine
+
+Use **NAE** when:
+
+- The question is open-ended or spans several topics
+- The conversation will be long
+- The work benefits from a plan and parallel sub-tasks
+- You want a document, spreadsheet or deck as output
+
+Use **RLM** when:
+
+- The answer depends on calculations or data in a file
+- You want to see and check the code behind each number
+- You need exact computed results rather than estimates
+
+## Switching engines
+
+One engine is active at a time. To switch:
+
+1. Open **Settings → Engine** (⌘,).
+2. Click the **RLM Engine** or **Native Agent Engine** card.
+3. The change takes effect immediately — the status bar shows the new engine, and your next message uses it.
+
+- **NAE is selected by default** on a fresh install, using OpenAI `gpt-4o`. Only the active engine's process runs; selecting the other engine stops one and starts the other.
+- Each engine has its own provider and model, configured below the cards on the same tab. You can, for example, run RLM on Bedrock and NAE on a local Ollama model.
+- Your messages stay in the session when you switch.
+
+<Tip>
+  Not sure which to pick? Start with NAE. If you need to check a number, switch to RLM and ask it to
+  compute the figure.
+</Tip>

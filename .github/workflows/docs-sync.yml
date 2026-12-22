@@ -1,0 +1,45 @@
+name: Sync Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CHANGELOG.md'
+      - 'src/shared/ipc-types.ts'
+      - 'src/shared/types.ts'
+      - 'resources/builtin-skills.json'
+      - 'resources/builtin-workflows.json'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate changelog page
+        run: node scripts/docs/generate-changelog.js
+
+      - name: Generate IPC reference page
+        run: node scripts/docs/generate-ipc-reference.js
+
+      - name: Generate built-ins reference pages
+        run: node scripts/docs/generate-builtins.js
+
+      - name: Commit generated files
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'docs: auto-sync generated pages'
+          file_pattern: 'docs/_auto/*.mdx'
+          commit_user_name: 'github-actions[bot]'
+          commit_user_email: 'github-actions[bot]@users.noreply.github.com'

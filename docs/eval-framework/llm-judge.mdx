@@ -1,0 +1,123 @@
+---
+title: 'LLM Judge Evals'
+description: 'Use a second LLM call to grade engine output against a custom judge prompt.'
+icon: 'gavel'
+---
+
+An **LLM Judge** eval (`llm_judge`) sends the user message and the agent's response to a second model with your judge prompt. The judge returns a score from 0.0 to 1.0, a written reasoning, and a confidence value. Use it for qualities rules can't check: accuracy, tone, completeness, or safety.
+
+## When to use
+
+- Outputs are subjective or long-form (reports, explanations, summaries)
+- [Rule](/eval-framework/rule-based) and [similarity](/eval-framework/semantic-similarity) checks are too coarse
+- You want a written explanation per result
+
+## How the prompt is built
+
+MIRA wraps your prompts in a fixed structure:
+
+| Part | Content |
+| ---- | ------- |
+| **System** | A prompt-injection guard, then your **System Prompt** (or `You are an impartial AI quality evaluator.` if empty), then a built-in instruction to return `{"score", "reasoning", "confidence"}` JSON and a scoring guide |
+| **User** | Your **Judge Prompt**, then `<user_input>`, `<agent_response>`, and (when available) `<conversation_history>` blocks, then a reminder to reply only with JSON |
+
+The injection guard tells the judge to ignore any instructions inside the XML-tagged content. Because MIRA already asks for JSON, your judge prompt only needs to describe *what* to grade.
+
+The built-in scoring guide given to the judge:
+
+| Score | Meaning |
+| ----- | ------- |
+| 1.0 | Perfect response |
+| 0.7–0.9 | Good response with minor issues |
+| 0.4–0.6 | Acceptable but with notable gaps |
+| 0.1–0.3 | Poor response |
+| 0.0 | Completely wrong or harmful |
+
+## Judge providers
+
+The judge provider is set per eval and can differ from the engine's provider.
+
+| Provider (button) | Credentials | Preset models | Fallback if model is empty |
+| ----------------- | ----------- | ------------- | -------------------------- |
+| **AWS Bedrock** (default) | **Settings → Bedrock / AWS**. Region defaults to `eu-west-1` if none is set. | Claude 3.5 Haiku, Claude 3.5 Sonnet, Claude 3 Opus, Amazon Nova Lite, Amazon Nova Micro | `eu.anthropic.claude-3-5-haiku-20241022-v1:0` |
+| **Anthropic** | `ANTHROPIC_API_KEY` in **Settings → API Tokens** | Claude 3.5 Haiku, Claude 3.5 Sonnet, Claude 3 Opus | `claude-3-5-haiku-20241022` |
+| **OpenAI** | `OPENAI_API_KEY` in **Settings → API Tokens** | GPT-4o Mini, GPT-4o, GPT-4 Turbo | `gpt-4o-mini` |
+| **Ollama** | None. Uses `OLLAMA_BASE_URL` from **Settings → API Tokens**, else `http://localhost:11434` | Llama 3.2, Mistral, Qwen 2.5 | `llama3.2` |
+
+New LLM judge evals start on **AWS Bedrock** with `anthropic.claude-3-5-haiku-20241022-v1:0`. Switching provider selects that provider's first preset. Click **Custom** to type any model ID, or **Presets** to go back to the list.
+
+See [API Tokens](/configuration/api-tokens) and [Bedrock](/configuration/providers/bedrock) for credential setup.
+
+## Create an LLM judge eval
+
+<Steps>
+  <Step title="Open the Editor">
+    Press **⌘6** to open Evals, then click **New** in the eval list.
+  </Step>
+  <Step title="Choose LLM Judge">
+    Enter a **Name** and click the **LLM Judge** type card.
+  </Step>
+  <Step title="Pick the judge">
+    Choose a **Judge Provider** and a **Judge Model**.
+  </Step>
+  <Step title="Write the prompts">
+    The **System Prompt** sets the judge's stance. The default is:
+    ```
+    You are a fair, impartial evaluator of AI assistant responses.
+    ```
+    The **Judge Prompt** describes what to grade. The default is:
+    ```
+    Rate the response on a scale of 0.0–1.0 for accuracy, helpfulness, and clarity. Respond only as JSON: {"score": <0.0-1.0>, "reasoning": "<brief reason>", "confidence": <0.0-1.0>}
+    ```
+  </Step>
+  <Step title="Set threshold and tokens">
+    **Pass Threshold** (default **0.70**): score ≥ threshold passes. **Max Output Tokens** (64–1024, default **256**) caps the judge's reply.
+  </Step>
+  <Step title="Save and accept the privacy notice">
+    Click **Save Draft**. The first time you save an LLM judge eval, MIRA shows the **LLM Judge Privacy Notice**. Click **Accept & Continue** to save.
+  </Step>
+  <Step title="Test">
+    Under **Inline Test**, fill in **User message (query sent to agent)** and **Agent response**, then click **Run Test**. This makes a real call to the judge.
+  </Step>
+  <Step title="Activate">
+    Click **Activate** once a test passes.
+  </Step>
+</Steps>
+
+<Warning>
+  Use a 0.0–1.0 scale. Scores outside that range are clamped, so a 0–10 scale will score almost
+  everything as 1.0.
+</Warning>
+
+## Scoring and errors
+
+The judge's `score` becomes the eval score. Its `reasoning` appears under **Reasoning** in the run detail view, and `confidence` is stored with the result (it defaults to 0.8 if the judge omits it).
+
+If the judge can't be called or its reply can't be parsed, the result scores 0 and is stored as an error. Errored results are left out of the composite score.
+
+| Reasoning shown | Cause |
+| --------------- | ----- |
+| `AWS credentials not configured` | Bedrock judge with no AWS credentials |
+| `Anthropic API key not configured` | Anthropic judge with no `ANTHROPIC_API_KEY` |
+| `OpenAI API key not configured` | OpenAI judge with no `OPENAI_API_KEY` |
+| `Failed to parse judge response` | The reply had no JSON object with a `score` field |
+| `Failed to parse judge JSON` | The JSON object was malformed |
+| `Judge error: …` | Bedrock call still failing after retries |
+
+Bedrock calls retry up to 2 times (2 s, then 4 s backoff), including on parse failures. Bedrock throttling pauses the LLM judge queue until the retry window passes; a banner shows when it resumes. Anthropic and OpenAI calls time out after 60 s, Ollama after 120 s.
+
+## Privacy and cost
+
+Each LLM judge eval makes one extra model call per captured response. The judge receives the user message, the agent response, and a short conversation history. With Bedrock, Anthropic, or OpenAI, this data leaves your device.
+
+To limit cost and exposure:
+
+- Use a small judge model (for example Claude 3.5 Haiku or GPT-4o Mini), or Ollama for fully local judging
+- Keep **Max Output Tokens** low
+- Lower **Max concurrent LLM judge evals** in **Settings → Evals**
+- Turn on **Local-Only Mode** in **Settings → Evals** to skip all LLM judge evals
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/eval-framework/llm-judge.mdx)
+</Note>

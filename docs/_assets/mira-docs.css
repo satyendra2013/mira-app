@@ -1,0 +1,149 @@
+/* ── MIRA Documentation Custom Styles ──────────────────────────────────────────
+   Sourced from mira-app/tailwind.config.js and mira-app/src/renderer/src/globals.css
+   Applied via docs.json → custom.css
+   ─────────────────────────────────────────────────────────────────────────────── */
+
+/* Import fonts to match the application exactly */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ── Root overrides ─────────────────────────────────────────────────────────── */
+:root {
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+
+  /* MIRA brand tokens (light mode) */
+  --mira-50:  #f0f7ff;
+  --mira-100: #e0efff;
+  --mira-200: #b9dfff;
+  --mira-300: #7cc5ff;
+  --mira-400: #36a9ff;
+  --mira-500: #0c90f5;
+  --mira-600: #0070d2;
+  --mira-700: #0059aa;
+  --mira-800: #064b8c;
+  --mira-900: #0a3f73;
+  --mira-950: #07274a;
+}
+
+/* ── Dark mode surface alignment ────────────────────────────────────────────── */
+/* Aligns Mintlify dark background with the app's --surface-base token */
+.dark {
+  --background: #0d1117;
+  --card-background: #161b22;
+  --border: #21262d;
+  --code-background: #161b22;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────────── */
+/* Ensure code blocks use JetBrains Mono at 13px */
+code, pre, kbd, samp, .code-block {
+  font-family: var(--font-mono) !important;
+  font-size: 13px;
+}
+
+/* ── Skill category badges ──────────────────────────────────────────────────── */
+/* Used on the built-in-skills page — AA contrast in both light and dark modes */
+.badge-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+/* Light mode: darker text against tinted background (≥ 4.5:1) */
+.badge-skill-life-sciences { background: rgba(16, 185, 129, 0.12); color: #065f46; }
+.badge-skill-coding        { background: rgba(59, 130, 246, 0.12); color: #1e40af; }
+.badge-skill-finance       { background: rgba(245, 158, 11, 0.12); color: #92400e; }
+.badge-skill-security      { background: rgba(239, 68, 68, 0.12);  color: #991b1b; }
+.badge-skill-research      { background: rgba(139, 92, 246, 0.12); color: #3b0764; }
+/* Dark mode: bright text against tinted background */
+.dark .badge-skill-life-sciences { color: #6ee7b7; }
+.dark .badge-skill-coding        { color: #93c5fd; }
+.dark .badge-skill-finance       { color: #fcd34d; }
+.dark .badge-skill-security      { color: #fca5a5; }
+.dark .badge-skill-research      { color: #c4b5fd; }
+
+/* ── Engine comparison table ────────────────────────────────────────────────── */
+/* Highlight the recommended engine row */
+table tr.engine-active {
+  background: rgba(12, 144, 245, 0.06);
+  border-left: 3px solid #0c90f5;
+}
+table tr.engine-active td:first-child {
+  font-weight: 600;
+}
+
+/* ── REPL console code blocks ───────────────────────────────────────────────── */
+/* Mimics the app's terminal colour coding */
+pre.repl-console {
+  background: #0d1117;
+  border: 1px solid #21262d;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+pre.repl-console .stdin  { color: #58a6ff; } /* --text-link  = stdin  (blue)   */
+pre.repl-console .stdout { color: #3fb950; } /* accent-green = stdout (green)  */
+pre.repl-console .stderr { color: #d29922; } /* accent-orange = stderr (yellow) */
+pre.repl-console .system { color: #8b949e; } /* text-secondary = events (grey)  */
+
+/* ── Status pills ───────────────────────────────────────────────────────────── */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+/* Light mode: solid tinted backgrounds for proper contrast */
+.status-running      { background: #dcfce7; color: #14532d; }
+.status-initializing { background: #fef3c7; color: #78350f; }
+.status-restarting   { background: #fef3c7; color: #78350f; }
+.status-failed       { background: #fee2e2; color: #7f1d1d; }
+.status-disabled     { background: #f3f4f6; color: #374151; }
+/* Dark mode: app-matching colors with solid backgrounds */
+.dark .status-running      { background: #052e16; color: #4ade80; }
+.dark .status-initializing { background: #451a03; color: #fbbf24; }
+.dark .status-restarting   { background: #451a03; color: #fbbf24; }
+.dark .status-failed       { background: #450a0a; color: #f87171; }
+.dark .status-disabled     { background: #1f2937; color: #9ca3af; }
+
+/* ── Callout enhancements ───────────────────────────────────────────────────── */
+/* Privacy guarantee callout — matches app's no-telemetry emphasis */
+.callout-privacy {
+  border-left: 3px solid #3fb950;
+  background: rgba(35, 134, 54, 0.06);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+}
+
+/* ── IPC table ─────────────────────────────────────────────────────────────── */
+.ipc-table code.channel {
+  color: #0059aa; /* mira-700: 5.4:1 on white */
+  background: #e0efff; /* mira-100 solid */
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.dark .ipc-table code.channel {
+  color: #93c5fd;
+  background: #1e3a5f;
+}
+
+/* ── Light mode contrast fix ────────────────────────────────────────────────── */
+/* mira-500 (#0c90f5) on white fails AA — use mira-700 for text links in light */
+:root:not(.dark) a {
+  color: #0059aa; /* mira-700 — 5.4:1 contrast on white */
+}
+:root:not(.dark) a:hover {
+  color: #0070d2; /* mira-600 */
+}

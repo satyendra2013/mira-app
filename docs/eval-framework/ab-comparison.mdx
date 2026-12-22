@@ -1,0 +1,49 @@
+---
+title: "A/B Comparison"
+description: "Compare two configurations — two profiles or two time ranges — to see whether a change really improved quality."
+icon: "split"
+---
+
+The **Compare** tab in the Eval Dashboard puts two sets of eval runs side by side and tells you whether the difference between them is statistically meaningful.
+
+## When to use A/B comparison
+
+- After updating a skill's instructions — did quality improve?
+- After switching providers or models — which performs better on your workloads?
+- After enabling a new MCP tool — did additional context help?
+
+## Running a comparison
+
+<Steps>
+  <Step title="Open the Compare tab">
+    Press **⌘6** to open Evals, select **Dashboard**, then click the **Compare** tab.
+  </Step>
+  <Step title="Choose a comparison mode">
+    - **Profile** — compare the runs of two eval profiles (for example, one per model).
+    - **Time Range** — compare runs from two date ranges (for example, before and after a skill change).
+  </Step>
+  <Step title="Pick Config A and Config B">
+    Select a profile or date range for each side.
+  </Step>
+  <Step title="Click Run Comparison">
+    MIRA loads the matching runs and shows the results below.
+  </Step>
+</Steps>
+
+## Reading the results
+
+| Section | What it shows |
+|---------|---------------|
+| **Score distribution** | A histogram per config showing how often each score bucket (0–100%) was reached. |
+| **Mean and spread** | Each config's mean score with a ±1 standard deviation band. Overlapping bands mean similar consistency. |
+| **Summary table** | Key statistics for both configs side by side. |
+| **Statistical Conclusion** | A Mann-Whitney U test (no normal-distribution assumption) with the p-value and Cohen's d effect size. |
+
+<Warning>
+  With fewer than 20 runs on either side, MIRA shows a warning: the results are indicative only. Run
+  more cases before drawing conclusions.
+</Warning>
+
+If no runs match a side, adjust the date range or profile selection.
+
+<Note>Edit this page — [Open a pull request](https://github.com/satyendra2013/mira-app/edit/main/docs/eval-framework/ab-comparison.mdx)</Note>

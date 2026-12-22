@@ -1,0 +1,108 @@
+---
+title: 'Privacy & Data'
+description: 'What stays on your machine, every network call MIRA makes, where your files live and how credentials are protected.'
+icon: 'shield'
+---
+
+MIRA is built for people who handle sensitive documents and proprietary data. Your conversations, documents, board data and credentials are stored on your machine. This page lists exactly what leaves it, and when.
+
+## Summary
+
+| Area | What MIRA does |
+| --- | --- |
+| **Telemetry** | None. There is no analytics, crash reporting or usage tracking in the codebase. |
+| **Storage** | All data is stored locally in SQLite and DuckDB files in your user-data folder. There is no MIRA cloud service. |
+| **Credentials** | Encrypted with Electron `safeStorage`, which uses the macOS Keychain, Windows DPAPI or the Linux secret service. |
+| **Logs** | Known secret patterns (AWS keys, API tokens) are replaced with `[REDACTED]` before log lines are written. |
+| **Renderer isolation** | The UI runs with `nodeIntegration: false` and `contextIsolation: true`. It reaches the file system, database and credentials only through typed IPC. |
+| **Fully local option** | Use Ollama as the provider for both engines and no prompt or document content leaves your machine. |
+
+## Network calls
+
+MIRA makes these outbound calls:
+
+| Call | When | What is sent |
+| --- | --- | --- |
+| **Model provider** | Every query, workflow step, eval judge call and board question | Your prompt, conversation context, relevant document text and tool results — to Anthropic, OpenAI, AWS Bedrock or Ollama (local) |
+| **MCP servers** | When an engine calls a tool on a server you added | The tool arguments the model chose |
+| **Board connectors** | When a board refreshes or you test a connection | SQL queries to the Snowflake, Databricks, PostgreSQL, MySQL or SQL Server host you configured |
+| **Update check** | About 8 seconds after launch | A request to GitHub Releases for the latest version. Nothing is downloaded unless you accept the update. |
+| **Connectivity probe** | On launch, then every 30 seconds | An empty `HEAD` request to `google.com/generate_204`, `aws.amazon.com` and `1.1.1.1`, used to pause queued eval jobs while you are offline |
+
+<Warning>
+  In this beta the update check and the connectivity probe cannot be turned off in the app. Neither
+  sends any of your content. If your environment blocks these hosts, MIRA keeps working — updates
+  and queued evals simply wait.
+</Warning>
+
+<Note>
+  When you use a cloud provider, the prompt and any document text it includes are processed under
+  that provider's terms. Choose Ollama if data must not leave your machine.
+</Note>
+
+## Where your data lives
+
+| Platform | Folder |
+| --- | --- |
+| macOS | `~/Library/Application Support/MIRA/` |
+| Windows | `%APPDATA%\MIRA\` |
+| Linux | `~/.config/MIRA/` |
+
+| File / folder | Contents |
+| --- | --- |
+| `mira.db` | Sessions, messages, parsed document text, skills, workflows, boards and app settings (SQLite) |
+| `evals.db` | Eval definitions, profiles, results and eval / observability settings (SQLite) |
+| `mira-usage.db` | Token counts and estimated cost per request (SQLite) |
+| `credentials.json` | Encrypted API keys, AWS credentials and MCP secrets |
+| `board_cache.duckdb` | Cached board query results when a board uses the **Full** cache mode |
+| `memory/` | NAE user preferences, reflection lessons and episode summaries (JSON) |
+| `generated-files/` | PDF, Word, Excel and PowerPoint files created by NAE |
+| `eval-runs/` | Captured run history used for evals |
+| `logs/` | Structured run logs (JSONL), written only when **Settings → Observability** is on |
+| `mira-venv/` | Python virtual environment created from the bundled Python 3.11 on first launch |
+
+Application logs (`main.log`) are written by `electron-log` to the platform's standard log folder — `~/Library/Logs/MIRA/` on macOS, and `logs/` inside the user-data folder on Windows and Linux.
+
+To delete conversations and history, use [Reset data](/configuration/reset-data). To remove everything, quit MIRA and delete the folders above.
+
+## Documents
+
+When you attach a document:
+
+1. MIRA reads the file from disk and parses it in a background worker thread.
+2. The parsed text is stored in `mira.db`.
+3. When you send a query, relevant text is added to the prompt sent to your model provider. Large CSV and data files can instead be read by path inside the local Python REPL.
+
+Documents are never uploaded anywhere except as part of the prompt sent to your chosen provider.
+
+## Credentials
+
+Secrets you enter in **Bedrock / AWS**, **API Tokens** and **MCP Servers** are encrypted with Electron's `safeStorage` and saved to `credentials.json` with file mode `0600` (owner read/write only).
+
+- **macOS** — the encryption key is held in the Keychain.
+- **Windows** — the encryption key is protected by DPAPI for your user account.
+- **Linux** — the encryption key is held by the secret service (GNOME Keyring or KWallet via libsecret).
+
+<Warning>
+  If no secret service is available — for example on a minimal Linux install without a keyring —
+  `safeStorage` cannot encrypt, and MIRA falls back to storing values in plaintext in
+  `credentials.json` (still with `0600` permissions). Install and unlock a keyring before adding
+  credentials on such systems.
+</Warning>
+
+Credentials are passed to the Python engines as environment variables when they start. Engine configuration written to logs has credential fields replaced with `[REDACTED]`.
+
+## Python sandbox
+
+Code written by the RLM engine and the NAE `code_interpreter` tool runs locally. Network modules such as `socket`, `http`, `urllib` and `subprocess` are blocked, while data libraries such as pandas, numpy, matplotlib and plotly are available. This sandbox reduces accidental access; it is not a hardened security boundary. See the [security policy](https://github.com/satyendra2013/mira-app/blob/main/SECURITY.md).
+
+## Verify it yourself
+
+MIRA is open source, so you can check each claim:
+
+- No telemetry — search the repository for `analytics`, `telemetry`, `segment` or `sentry`.
+- Credentials — [`src/main/credential-store.ts`](https://github.com/satyendra2013/mira-app/blob/main/src/main/credential-store.ts)
+- Log redaction — [`src/main/logger.ts`](https://github.com/satyendra2013/mira-app/blob/main/src/main/logger.ts)
+- IPC boundary — [`src/preload/index.ts`](https://github.com/satyendra2013/mira-app/blob/main/src/preload/index.ts)
+- Update check — [`src/main/updater.ts`](https://github.com/satyendra2013/mira-app/blob/main/src/main/updater.ts)
+- Connectivity probe — [`src/main/eval-worker-manager.ts`](https://github.com/satyendra2013/mira-app/blob/main/src/main/eval-worker-manager.ts)

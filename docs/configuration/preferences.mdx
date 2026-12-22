@@ -1,0 +1,46 @@
+---
+title: 'Preferences'
+description: "Personalise MIRA's appearance and behaviour."
+icon: 'settings'
+---
+
+The Preferences panel controls MIRA's appearance and general behaviour settings.
+
+## Opening Preferences
+
+Press ⌘, → **Preferences** tab.
+
+## Appearance
+
+| Setting       | Options                                        | Default |
+| ------------- | ---------------------------------------------- | ------- |
+| **Theme**     | Dark / Light / System                          | Dark    |
+| **Font size** | Small (13 px) / Medium (15 px) / Large (17 px) | Medium  |
+
+Theme and font size apply and save instantly. Other settings on this tab are saved when you click **Save preferences**.
+
+## Behaviour
+
+| Setting                   | Default | Description                                                    |
+| ------------------------- | ------- | -------------------------------------------------------------- |
+| **Send on Enter**         | Enabled | Press ↵ to send. Disable to require ⇧↵ for a new line.         |
+| **Show reasoning steps**  | Enabled | Display RLM iteration steps as collapsible panels in the chat. |
+| **Auto-scroll to latest** | Enabled | Scrolls to the latest message as it streams.                   |
+| **Compact mode**          | Off     | Reduce padding and spacing in the message list.                |
+
+## Diagnostics
+
+| Setting       | Options                     | Default | Description                                                               |
+| ------------- | --------------------------- | ------- | ------------------------------------------------------------------------- |
+| **Log level** | Error / Warn / Info / Debug | Info    | Intended verbosity for application logs. |
+
+<Warning>
+  In the current beta, the Behaviour toggles and Log level are saved but not yet applied. The chat
+  input always sends on Enter (Shift+Enter for a new line), and the app log level is fixed (file:
+  info).
+</Warning>
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/configuration/preferences.mdx)
+</Note>

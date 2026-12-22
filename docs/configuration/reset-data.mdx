@@ -1,0 +1,59 @@
+---
+title: 'Reset Data'
+description: 'Erase conversations, documents and eval results, or remove MIRA data completely.'
+icon: 'trash-2'
+---
+
+**Settings → Reset Data** permanently erases your conversation data while keeping your setup, so you can start fresh without re-entering keys.
+
+## What Reset Data does
+
+| Deleted                                           | Kept                                           |
+| ------------------------------------------------- | ---------------------------------------------- |
+| All conversation history and messages             | Engine configuration (RLM and NAE)             |
+| All uploaded documents and parsed content         | Bedrock / AWS credentials                      |
+| Session ↔ document and session ↔ MCP server links | API tokens                                     |
+| All eval runs, results and scores                 | MCP server settings                            |
+| Workflow execution history                        | Application preferences                        |
+| NAE memory (learned preferences and lessons)      | Skills, workflows, boards and eval definitions |
+|                                                   | Usage history and run logs                     |
+
+## Reset your data
+
+<Steps>
+  <Step title="Open Settings">Press ⌘, and open the **Reset Data** tab (last in the list).</Step>
+  <Step title="Start the reset">
+    Review the **Will be deleted** and **Preserved** lists, then click **Reset all data…**.
+  </Step>
+  <Step title="Confirm">
+    Type `RESET` and click **Reset MIRA**. The data is erased immediately — no restart needed.
+  </Step>
+</Steps>
+
+<Warning>
+  This cannot be undone. Export any sessions you want to keep (as Markdown) before resetting.
+</Warning>
+
+## Removing everything
+
+To remove all MIRA data — including settings, credentials, skills, boards, memory and logs — quit MIRA and delete its data folder:
+
+```bash
+# macOS
+rm -rf ~/Library/Application\ Support/MIRA ~/Library/Logs/MIRA
+
+# Windows (PowerShell)
+Remove-Item -Recurse "$env:APPDATA\MIRA"
+
+# Linux
+rm -rf ~/.config/MIRA
+```
+
+MIRA creates a fresh data folder on the next launch and sets up its Python environment again, which takes about a minute.
+
+<Tip>
+  To remove only the NAE's learned preferences and lessons, and keep your conversations, delete the
+  `memory/` folder inside the data folder while MIRA is closed.
+</Tip>
+
+See [Privacy & Data](/core-concepts/privacy-and-data#where-your-data-lives) for what each file in the data folder contains.

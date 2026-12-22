@@ -1,0 +1,53 @@
+---
+title: "Adding a Remote (HTTP) MCP Server"
+description: "Connect an MCP server that runs over HTTP — locally or hosted."
+icon: "globe"
+---
+
+A remote MCP server runs as an HTTP service, on your machine or hosted elsewhere. MIRA connects to it by URL.
+
+MIRA first tries the **Streamable HTTP** transport and, if that fails, falls back to legacy **SSE**. Both are configured the same way.
+
+## Add the server
+
+<Steps>
+  <Step title="Open Settings → MCP Servers">
+    Press **⌘,** and open the **MCP Servers** tab.
+  </Step>
+  <Step title="Fill in Add MCP Server">
+    - **Name** — a short name, for example `Company Tools`.
+    - **Transport** — **SSE (HTTP)**.
+    - **URL** — the server's full endpoint, for example `https://mcp.example.com/mcp` or `http://localhost:3001/sse`.
+  </Step>
+  <Step title="Choose scope">
+    Tick **Apply to all sessions (global)** to make it available in every chat. See [Session vs Global](/features/mcp-tools/session-vs-global).
+  </Step>
+  <Step title="Click Add Server" />
+</Steps>
+
+## Adding headers (for example, an API key)
+
+1. In the server list, click the key icon (**Manage secrets**).
+2. Click **Add secret**, choose **HEADER**, and enter the header name and value — for example `Authorization` and `Bearer your-api-key`.
+3. Click **Save secrets**.
+
+Header values are encrypted with your OS's secure storage and saved in `credentials.json`, not in the database.
+
+## Connection status
+
+A server can be **connecting**, **connected**, in **error**, or **disabled**.
+
+## Security
+
+- Use **HTTPS** for any server that isn't on `localhost`.
+- MIRA doesn't ask before calling a tool. Only connect servers you trust.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| `ECONNREFUSED` | The server isn't running at that address |
+| `401 Unauthorized` | Check the `Authorization` header secret |
+| No tools appear | Check the URL includes the endpoint path the server documents (often `/mcp` or `/sse`) |
+
+<Note>Edit this page — [Open a pull request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/mcp-tools/adding-sse-server.mdx)</Note>

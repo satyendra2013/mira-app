@@ -1,0 +1,92 @@
+---
+title: 'Rule Evals'
+description: 'Deterministic, local checks for keywords, regex, JSON schema, length, or custom JavaScript.'
+icon: 'ruler'
+---
+
+A **Rule** eval (`rule`) checks the agent's response against one deterministic rule. It runs locally, makes no network calls, and works in Local-Only Mode.
+
+## Rule types
+
+Pick one in the **Rule Type** dropdown.
+
+| Dropdown label       | `ruleType`         | Passes when…                                                             |
+| -------------------- | ------------------ | ------------------------------------------------------------------------ |
+| **Keyword Contains** | `keyword_contains` | The response contains **all** listed keywords (case-insensitive)         |
+| **Keyword Excludes** | `keyword_excludes` | The response contains **none** of the listed keywords (case-insensitive) |
+| **Regex Match**      | `regex`            | The JavaScript regular expression matches anywhere in the response       |
+| **JSON Schema**      | `json_schema`      | The whole response parses as JSON and validates against the schema       |
+| **Minimum Length**   | `length_min`       | Character count ≥ minimum (default **50**)                               |
+| **Maximum Length**   | `length_max`       | Character count ≤ maximum (default **2000**)                             |
+| **Custom JS**        | `custom_js`        | Your function body returns exactly `true`                                |
+
+Keyword matching is a plain substring check, so `cat` also matches `category`. Length counts characters, not tokens.
+
+## Rule details
+
+<AccordionGroup>
+  <Accordion title="Regex Match" icon="regex">
+    Enter a **Pattern** and optional **Flags** (standard JavaScript flags such as `i`, `m`, `s`). The editor validates the pattern as you type.
+
+    - Inline modifiers like `(?i)` are not supported in JavaScript. Use the `i` flag instead.
+    - The **Flags** field shows `gi` as a placeholder, but no flags are saved until you edit the field. With no saved flags the match is case-sensitive.
+
+  </Accordion>
+  <Accordion title="JSON Schema" icon="braces">
+    Paste a JSON Schema. It is validated with Ajv. The response must be pure JSON — text before or after the JSON (including Markdown code fences) fails with `Output is not valid JSON`.
+  </Accordion>
+  <Accordion title="Custom JS" icon="code">
+    Write a function **body**. It receives one argument, `output` (the response string), and runs in a `node:vm` sandbox with a **500 ms** timeout.
+
+    ```js
+    return output.includes('Summary') && output.length < 4000
+    ```
+
+    Only a return value of exactly `true` passes. Returning an object, a truthy value, or throwing an error counts as a fail.
+
+    <Warning>
+      The editor hint says the function receives `(output, context)` and must return `{ passed, score }`. The executor ignores that shape: only `output` is available, and only `return true` passes.
+    </Warning>
+
+  </Accordion>
+</AccordionGroup>
+
+## Create a rule eval
+
+<Steps>
+  <Step title="Open the Editor">
+    Press **⌘6** to open Evals, then click **New** in the eval list.
+  </Step>
+  <Step title="Choose Rule">Enter a **Name**, then click the **Rule** type card.</Step>
+  <Step title="Configure the rule">
+    Pick a **Rule Type** and fill in its fields (keywords, pattern, schema, length, or code).
+  </Step>
+  <Step title="Set run settings">
+    Choose **Priority**, **Scope**, and **Weight**. See [Eval
+    Profiles](/eval-framework/profiles#eval-settings).
+  </Step>
+  <Step title="Save">
+    Click **Save Draft**. The inline test is disabled until the eval is saved.
+  </Step>
+  <Step title="Test">
+    Under **Inline Test**, paste a sample into **Agent response to evaluate** and click **Run
+    Test**.
+  </Step>
+  <Step title="Activate">Click **Activate**. It stays disabled until a test passes.</Step>
+</Steps>
+
+## Scoring
+
+| Result | Score |
+| ------ | ----- |
+| Pass   | 1.0   |
+| Fail   | 0.0   |
+
+There is no partial credit. The run detail view shows the **Detail** message (for example `Missing keywords: refund, policy`) and the **Matched rule**.
+
+If the rule is misconfigured (for example no pattern, no schema, or no code), the result is stored as an error and left out of the composite score.
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/eval-framework/rule-based.mdx)
+</Note>

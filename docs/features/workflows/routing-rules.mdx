@@ -1,0 +1,34 @@
+---
+title: 'Routing Rules'
+description: 'Step routing (On success / On failure) is coming soon. How workflows run today.'
+icon: 'git-branch'
+---
+
+Workflow steps have two routing fields in the JSON format:
+
+| Setting        | Options                                                      |
+| -------------- | ------------------------------------------------------------ |
+| **On success** | `continue`, `pause`                                          |
+| **On failure** | `retry:1`, `retry:2`, `retry:3`, `skip`, `abort`, `continue` |
+
+<Warning>
+  **Coming soon:** the runtime does not act on these settings yet, so the step editor shows a
+  **Coming soon** note instead of the fields. Values in imported workflows are kept and exported,
+  but every workflow runs its steps in order. Condition steps don't branch either and can't be added
+  to new steps. This is on the [roadmap](/community/roadmap).
+</Warning>
+
+## How workflows actually run today
+
+- Steps run in order. When a step finishes, the next one starts automatically.
+- When the next step is a **Human Review** step, the workflow pauses and posts that step's message in the chat. Your reply is recorded as that step's output and the workflow moves on.
+- After the last step, the workflow is marked complete.
+
+## Getting pause-and-check behaviour now
+
+To stop a workflow and review results, add a **Human Review** step. Built-in workflows use this to ask you to reply **APPROVED** or **STOP** — see [Step Types & Templates](/features/workflows/step-types-and-templates).
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/workflows/routing-rules.mdx)
+</Note>

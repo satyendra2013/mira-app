@@ -1,0 +1,61 @@
+---
+title: 'Reasoning Engines'
+description: "Side-by-side comparison of MIRA's two engines — Native Agent Engine and RLM — and how to switch between them."
+icon: 'cpu'
+---
+
+MIRA ships with two reasoning engines. One is active at a time; you choose it in **Settings → Engine** (⌘,).
+
+## Engine comparison
+
+| Dimension                                   | Native Agent Engine (NAE)                                           | RLM Engine                                             |
+| ------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ |
+| **Selected by default**                     | Yes                                                                 | No                                                     |
+| **Approach**                                | Assess the task, then answer directly or plan steps with sub-agents | Write Python, run it, observe, iterate                 |
+| **Code execution**                          | On demand, via the `code_interpreter` tool                          | Every query, in a local REPL                           |
+| **Context management**                      | Token budget, automatic compaction, cross-session memory            | Large inputs chunked and read from the REPL            |
+| **Sub-agents**                              | Up to 4, run 2 at a time by default                                 | —                                                      |
+| **File generation**                         | PDF, DOCX, XLSX, PPTX                                               | —                                                      |
+| **Live REPL console**                       | —                                                                   | Yes                                                    |
+| **Providers**                               | Anthropic, OpenAI, AWS Bedrock, Ollama                              | Anthropic, OpenAI, AWS Bedrock, Ollama                 |
+| **Skills, workflows, documents, MCP tools** | Supported                                                           | Supported                                              |
+| **Best for**                                | Open-ended research, long sessions, deliverables                    | Data analysis, calculations, answers you need to check |
+
+## Engine status
+
+The status bar at the bottom of the window shows the state of each engine.
+
+| RLM label       | NAE label               | Meaning                                                                                                      |
+| --------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Not started     | NAE off                 | The engine is not running (only the active engine runs)                                                      |
+| Starting…       | NAE starting…           | The engine process is booting. The first launch takes about a minute while the Python environment is set up. |
+| RLM ready       | NAE ready               | Ready for queries                                                                                            |
+| Thinking…       | NAE thinking…           | Working on a query                                                                                           |
+| Restarting…     | NAE restarting…         | The process stopped unexpectedly and is being restarted automatically                                        |
+| Error / Crashed | NAE error / NAE crashed | The engine could not start or recover — check **Settings → Engine** and your credentials                     |
+
+## Switching engines
+
+1. Open **Settings** (⌘,) and go to the **Engine** tab.
+2. Click the **RLM Engine** or **Native Agent Engine** card.
+3. The change takes effect immediately and is saved across restarts. MIRA stops the previous engine's process and starts the new one.
+
+Messages already in a session stay where they are. Each engine keeps its own working context, so the new engine does not inherit the other engine's internal state (for example, NAE's compacted history or RLM's REPL variables).
+
+## Configuration
+
+Below the engine cards, the **Engine** tab shows the configuration for the active engine:
+
+- [NAE settings](/configuration/nae-settings) — provider, model, context budget, sub-agents, MCP timeout
+- [RLM settings](/configuration/rlm-settings) — provider, model, temperature, iterations, chunking
+
+## Deep dives
+
+<CardGroup cols={2}>
+  <Card title="Native Agent Engine" icon="cpu" href="/core-concepts/native-agent-engine">
+    How NAE assesses tasks, plans, runs sub-agents and manages context
+  </Card>
+  <Card title="RLM Engine" icon="terminal" href="/core-concepts/rlm-engine">
+    How RLM writes code, runs it and iterates to a checked answer
+  </Card>
+</CardGroup>

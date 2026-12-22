@@ -1,0 +1,58 @@
+---
+title: 'Document Chunking'
+description: "How MIRA fits large documents into the model's context window."
+icon: 'scissors'
+---
+
+Before every query, MIRA checks that everything it sends — instructions, documents, chat history, workflow output, and your message — fits the model's context window. If it doesn't fit, MIRA shrinks it in this order:
+
+1. **Trim chat history** — keep the first 2 and last 6 messages.
+2. **Compress workflow output** — keep the latest step in full and summarise earlier ones.
+3. **Select the most relevant document chunks** (see below).
+4. **Hard-truncate** whatever still doesn't fit.
+
+## How chunks are selected
+
+When documents don't fit, MIRA splits them into chunks and keeps the ones most relevant to your question:
+
+| Setting           | Value            |
+| ----------------- | ---------------- |
+| **Chunk size**    | 8,000 characters |
+| **Chunk overlap** | 200 characters   |
+
+- Each chunk is scored against your message with **BM25** keyword matching, which runs locally. There are no embeddings and no API calls.
+- The first and last chunks get a small boost, since introductions and conclusions are often useful.
+- The top-scoring chunks are added until the budget is used up.
+- If your message has no useful keywords, chunks are kept in document order.
+
+Selected chunks are labelled `«CHUNK N»`, and the model is asked to cite them as `[filename:N]`.
+
+<Info>Chunk size and overlap are fixed. They can't be changed in Settings.</Info>
+
+## CSV files
+
+CSV files are never chunked or inlined. The engine gets the file path and reads the data with Python, so large datasets work without using context.
+
+## Context injection format
+
+When a document fits without chunking, it is injected as:
+
+```
+=== Document: filename.pdf ===
+[document content]
+```
+
+Multiple documents are joined in the order they appear in the Document Panel.
+
+## Tips for large documents
+
+| Scenario                           | Recommendation                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Reports spanning hundreds of pages | Ask specific questions so keyword matching finds the right chunks, or upload only the relevant section |
+| Spreadsheets                       | Export to CSV so the engine can analyse the full data with code                                        |
+| Several large documents            | Enable only the ones you need for the current question                                                 |
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/document-context/document-chunking.mdx)
+</Note>

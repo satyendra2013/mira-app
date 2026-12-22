@@ -1,0 +1,204 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "MIRA",
+  "description": "MIRA — the open-source, privacy-first agent harness for your desktop.",
+  "logo": {
+    "dark": "/_assets/logo-nav-dark.svg",
+    "light": "/_assets/logo-nav-light.svg",
+    "href": "https://docs.mira-app.dev"
+  },
+  "favicon": "/_assets/favicon.png",
+  "colors": {
+    "primary": "#0c90f5",
+    "light": "#36a9ff",
+    "dark": "#0070d2"
+  },
+  "background": {
+    "color": {
+      "dark": "#0d1117",
+      "light": "#ffffff"
+    }
+  },
+  "fonts": {
+    "heading": {
+      "family": "Inter",
+      "weight": 600
+    },
+    "body": {
+      "family": "Inter"
+    }
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "search": {
+    "prompt": "Search MIRA docs…"
+  },
+  "navbar": {
+    "links": [
+      { "label": "GitHub", "href": "https://github.com/satyendra2013/mira-app" },
+      { "label": "Releases", "href": "https://github.com/satyendra2013/mira-app/releases" },
+      { "label": "Issues", "href": "https://github.com/satyendra2013/mira-app/issues" },
+      { "label": "Discussions", "href": "https://github.com/satyendra2013/mira-app/discussions" }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/satyendra2013/mira-app"
+    }
+  },
+  "navigation": {
+    "global": {},
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "get-started/introduction",
+          "get-started/quick-start",
+          {
+            "group": "Installation",
+            "pages": [
+              "get-started/installation/macos",
+              "get-started/installation/windows",
+              "get-started/installation/linux"
+            ]
+          },
+          "get-started/first-session"
+        ]
+      },
+      {
+        "group": "Core Concepts",
+        "pages": [
+          "core-concepts/how-mira-thinks",
+          "core-concepts/reasoning-engines",
+          "core-concepts/native-agent-engine",
+          "core-concepts/rlm-engine",
+          "core-concepts/memory",
+          "core-concepts/privacy-and-data"
+        ]
+      },
+      {
+        "group": "Features",
+        "pages": [
+          {
+            "group": "Chat",
+            "pages": [
+              "features/chat/starting-a-session",
+              "features/chat/streaming-and-markdown",
+              "features/chat/session-management"
+            ]
+          },
+          {
+            "group": "Document Context",
+            "pages": [
+              "features/document-context/supported-formats",
+              "features/document-context/uploading-documents",
+              "features/document-context/document-chunking"
+            ]
+          },
+          {
+            "group": "Skills",
+            "pages": [
+              "features/skills/built-in-skills",
+              "features/skills/creating-custom-skills",
+              "features/skills/skill-scope",
+              "features/skills/import-export"
+            ]
+          },
+          {
+            "group": "Workflows",
+            "pages": [
+              "features/workflows/built-in-workflows",
+              "features/workflows/building-a-workflow",
+              "features/workflows/step-types-and-templates",
+              "features/workflows/routing-rules",
+              "features/workflows/import-export"
+            ]
+          },
+          {
+            "group": "MCP Tools",
+            "pages": [
+              "features/mcp-tools/what-is-mcp",
+              "features/mcp-tools/adding-stdio-server",
+              "features/mcp-tools/adding-sse-server",
+              "features/mcp-tools/session-vs-global"
+            ]
+          },
+          "features/boards",
+          "features/repl-console",
+          "features/activity-center",
+          "features/usage-dashboard"
+        ]
+      },
+      {
+        "group": "Eval Framework",
+        "pages": [
+          "eval-framework/overview",
+          "eval-framework/rule-based",
+          "eval-framework/metrics",
+          "eval-framework/semantic-similarity",
+          "eval-framework/llm-judge",
+          "eval-framework/profiles",
+          "eval-framework/running-evals",
+          "eval-framework/dashboard",
+          "eval-framework/ab-comparison",
+          "eval-framework/human-review",
+          "eval-framework/exporting-results"
+        ]
+      },
+      {
+        "group": "Configuration",
+        "pages": [
+          "configuration/nae-settings",
+          "configuration/rlm-settings",
+          {
+            "group": "Providers",
+            "pages": [
+              "configuration/providers/bedrock",
+              "configuration/providers/openai",
+              "configuration/providers/anthropic",
+              "configuration/providers/ollama"
+            ]
+          },
+          "configuration/api-tokens",
+          "configuration/preferences",
+          "configuration/reset-data"
+        ]
+      },
+      {
+        "group": "Developer Guide",
+        "pages": [
+          "developer-guide/build-dev",
+          "developer-guide/architecture",
+          "developer-guide/build-production",
+          "developer-guide/testing",
+          "developer-guide/release-process",
+          "developer-guide/ipc-reference",
+          "developer-guide/adding-provider",
+          "developer-guide/adding-parser",
+          "developer-guide/adding-eval-type"
+        ]
+      },
+      {
+        "group": "Community",
+        "pages": [
+          "community/contributing",
+          "community/code-of-conduct",
+          "community/changelog",
+          "community/roadmap",
+          "community/faq"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "reference/keyboard-shortcuts",
+          "reference/glossary",
+          "reference/settings-reference",
+          "reference/error-reference"
+        ]
+      }
+    ]
+  }
+}

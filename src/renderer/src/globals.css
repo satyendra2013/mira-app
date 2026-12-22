@@ -1,0 +1,546 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Design tokens ──────────────────────────────────────────────────────────
+ * Colour tokens are stored as RGB channels (`--c-*`) so Tailwind opacity
+ * modifiers work (e.g. `bg-accent-red/10`). The un-prefixed variables
+ * (`--surface-base`, `--text-muted`, …) are full colours for direct CSS use.
+ * Dark is the default; `html.light` overrides the channels.
+ * ──────────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  /* Layout */
+  --sidebar-width: 260px;
+  --doc-panel-width: 280px;
+  --status-bar-height: 28px;
+  --header-height: 48px;
+  --titlebar-height: 0px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+
+  /* Surfaces — navy ink */
+  --c-surface-base: 10 16 28; /* #0a101c app background */
+  --c-surface-raised: 14 21 36; /* #0e1524 panels, cards */
+  --c-surface-elevated: 20 29 48; /* #141d30 popovers, dialogs */
+  --c-surface-overlay: 22 32 52; /* #162034 chips, inputs, hover fills */
+  --c-surface-sunken: 7 12 22; /* #070c16 code, wells */
+  --c-tint: 255 255 255; /* hover / active tint */
+
+  /* Borders */
+  --c-border-subtle: 26 36 56; /* #1a2438 */
+  --c-border-default: 36 48 72; /* #243048 */
+  --c-border-muted: 50 64 92; /* #32405c strong */
+
+  /* Text */
+  --c-text-primary: 232 237 244; /* #e8edf4 */
+  --c-text-secondary: 164 175 192; /* #a4afc0 */
+  --c-text-muted: 120 132 152; /* #788498 */
+  --c-text-link: 54 169 255; /* #36a9ff */
+
+  /* Accents */
+  --c-accent-blue: 12 144 245; /* #0c90f5 MIRA blue */
+  --c-accent-hover: 54 169 255; /* #36a9ff */
+  --c-accent-fg: 255 255 255;
+  --c-accent-green: 63 182 122; /* #3fb67a */
+  --c-accent-orange: 224 162 58; /* #e0a23a */
+  --c-accent-red: 239 93 93; /* #ef5d5d */
+  --c-accent-purple: 155 135 245; /* #9b87f5 */
+
+  /* Syntax */
+  --c-syntax-keyword: 196 167 255; /* #c4a7ff */
+  --c-syntax-string: 143 213 166; /* #8fd5a6 */
+  --c-syntax-comment: 111 123 143; /* #6f7b8f */
+  --c-syntax-function: 124 197 255; /* #7cc5ff */
+  --c-syntax-number: 242 184 102; /* #f2b866 */
+  --c-syntax-operator: 164 175 192; /* #a4afc0 */
+
+  /* Shadows */
+  --shadow-popover: 0 8px 24px -4px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-dialog: 0 24px 64px -12px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-composer: 0 4px 24px -6px rgb(0 0 0 / 0.45);
+}
+
+html.light {
+  color-scheme: light;
+
+  --c-surface-base: 247 248 250; /* #f7f8fa */
+  --c-surface-raised: 255 255 255;
+  --c-surface-elevated: 255 255 255;
+  --c-surface-overlay: 241 244 248; /* #f1f4f8 */
+  --c-surface-sunken: 243 245 248; /* #f3f5f8 */
+  --c-tint: 15 23 42;
+
+  --c-border-subtle: 236 239 243; /* #eceff3 */
+  --c-border-default: 226 232 240; /* #e2e8f0 */
+  --c-border-muted: 203 213 225; /* #cbd5e1 */
+
+  --c-text-primary: 15 23 42; /* #0f172a */
+  --c-text-secondary: 71 85 105; /* #475569 */
+  --c-text-muted: 100 116 139; /* #64748b */
+  --c-text-link: 0 112 210; /* #0070d2 */
+
+  --c-accent-blue: 0 112 210; /* #0070d2 */
+  --c-accent-hover: 0 89 170; /* #0059aa */
+  --c-accent-green: 21 128 61; /* #15803d */
+  --c-accent-orange: 180 83 9; /* #b45309 */
+  --c-accent-red: 220 38 38; /* #dc2626 */
+  --c-accent-purple: 124 58 237; /* #7c3aed */
+
+  --c-syntax-keyword: 124 58 237;
+  --c-syntax-string: 21 128 61;
+  --c-syntax-comment: 100 116 139;
+  --c-syntax-function: 0 89 170;
+  --c-syntax-number: 180 83 9;
+  --c-syntax-operator: 71 85 105;
+
+  --shadow-popover: 0 8px 24px -6px rgb(15 23 42 / 0.12), 0 0 0 1px rgb(15 23 42 / 0.06);
+  --shadow-dialog: 0 24px 64px -12px rgb(15 23 42 / 0.2), 0 0 0 1px rgb(15 23 42 / 0.06);
+  --shadow-composer: 0 4px 20px -6px rgb(15 23 42 / 0.1);
+}
+
+/* Full-colour aliases derived from the channels (both themes) */
+:root {
+  --surface-base: rgb(var(--c-surface-base));
+  --surface-raised: rgb(var(--c-surface-raised));
+  --surface-elevated: rgb(var(--c-surface-elevated));
+  --surface-overlay: rgb(var(--c-surface-overlay));
+  --surface-sunken: rgb(var(--c-surface-sunken));
+  --surface-hover: rgb(var(--c-tint) / 0.045);
+  --surface-active: rgb(var(--c-tint) / 0.08);
+  --app-bg: var(--surface-base);
+
+  --border-subtle: rgb(var(--c-border-subtle));
+  --border-default: rgb(var(--c-border-default));
+  --border-muted: rgb(var(--c-border-muted));
+
+  --text-primary: rgb(var(--c-text-primary));
+  --text-secondary: rgb(var(--c-text-secondary));
+  --text-muted: rgb(var(--c-text-muted));
+  --text-link: rgb(var(--c-text-link));
+
+  --accent-blue: rgb(var(--c-accent-blue));
+  --accent-hover: rgb(var(--c-accent-hover));
+  --accent-subtle: rgb(var(--c-accent-blue) / 0.12);
+  --accent-green: rgb(var(--c-accent-green));
+  --accent-orange: rgb(var(--c-accent-orange));
+  --accent-red: rgb(var(--c-accent-red));
+  --accent-purple: rgb(var(--c-accent-purple));
+
+  --syntax-keyword: rgb(var(--c-syntax-keyword));
+  --syntax-string: rgb(var(--c-syntax-string));
+  --syntax-comment: rgb(var(--c-syntax-comment));
+  --syntax-function: rgb(var(--c-syntax-function));
+  --syntax-number: rgb(var(--c-syntax-number));
+  --syntax-operator: rgb(var(--c-syntax-operator));
+
+  /* Legacy aliases referenced by inline styles */
+  --color-mira-500: var(--accent-blue);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --scrollbar-thumb: rgb(var(--c-tint) / 0.12);
+  --scrollbar-thumb-hover: rgb(var(--c-tint) / 0.22);
+  --scrollbar-track: transparent;
+}
+
+/* macOS traffic lights area */
+@supports (-webkit-backdrop-filter: blur(0)) {
+  :root {
+    --titlebar-height: 28px;
+  }
+}
+
+/* ─── Base Reset ─────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family:
+    'Inter Variable',
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings:
+    'cv11' 1,
+    'ss01' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+code,
+kbd,
+pre,
+samp,
+.font-mono {
+  font-feature-settings: normal;
+}
+
+table,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Custom Scrollbar ───────────────────────────────────────────────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* ─── Selection ──────────────────────────────────────────────────────────── */
+::selection {
+  background: rgb(var(--c-accent-blue) / 0.3);
+  color: var(--text-primary);
+}
+
+/* ─── Drag regions ───────────────────────────────────────────────────────── */
+.drag-region {
+  -webkit-app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* ─── Prose / Markdown overrides ─────────────────────────────────────────── */
+.prose {
+  @apply text-text-primary;
+  max-width: none;
+  line-height: 1.65;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  @apply text-text-primary font-semibold;
+}
+.prose p {
+  @apply text-text-primary;
+}
+.prose strong {
+  @apply text-text-primary font-semibold;
+}
+.prose em {
+  @apply text-text-secondary;
+}
+.prose a {
+  @apply text-text-link hover:underline;
+}
+.prose ul,
+.prose ol {
+  @apply text-text-primary;
+}
+.prose li {
+  @apply text-text-primary;
+}
+.prose blockquote {
+  @apply border-l-4 border-border-default pl-4 text-text-secondary not-italic;
+}
+.prose code {
+  @apply bg-surface-overlay text-text-primary rounded px-1 py-0.5 font-mono;
+  font-size: 0.86em;
+}
+.prose code::before,
+.prose code::after {
+  content: none;
+}
+.prose pre {
+  background: var(--surface-sunken);
+  @apply rounded-lg p-4 overflow-x-auto;
+}
+.prose pre code {
+  @apply bg-transparent p-0;
+  color: var(--text-primary);
+}
+.prose table {
+  @apply w-full border-collapse;
+}
+.prose th {
+  @apply bg-surface-overlay text-text-secondary text-left px-3 py-2 border border-border-default text-sm font-medium;
+}
+.prose td {
+  @apply px-3 py-2 border border-border-subtle text-text-primary text-sm;
+}
+.prose hr {
+  @apply border-border-subtle;
+}
+
+/* ─── Code block syntax highlighting ─────────────────────────────────────── */
+.code-block-wrapper {
+  @apply relative rounded-lg overflow-hidden bg-surface-sunken;
+}
+.code-block-header {
+  @apply flex items-center justify-between px-4 py-2 bg-surface-overlay border-b border-border-subtle;
+}
+.code-block-lang {
+  @apply text-xs text-text-muted font-mono uppercase tracking-wide;
+}
+.code-block-copy {
+  @apply text-xs text-text-secondary hover:text-text-primary transition-colors cursor-pointer;
+}
+
+/* ─── Shimmer loading animation ──────────────────────────────────────────── */
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--c-tint) / 0) 0%,
+    rgb(var(--c-tint) / 0.06) 50%,
+    rgb(var(--c-tint) / 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--text-muted) 0%,
+    var(--text-primary) 50%,
+    var(--text-muted) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-text {
+    animation: none;
+    color: var(--text-secondary);
+  }
+}
+
+/* ─── Typing indicator ───────────────────────────────────────────────────── */
+.typing-dot {
+  @apply inline-block w-1.5 h-1.5 rounded-full bg-accent-blue;
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+/* ─── Focus rings ────────────────────────────────────────────────────────── */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid rgb(var(--c-accent-blue) / 0.5);
+  outline-offset: 2px;
+}
+
+/* ─── Transition defaults ────────────────────────────────────────────────── */
+button,
+a,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Drag and drop overlay ──────────────────────────────────────────────── */
+.drop-overlay {
+  @apply absolute inset-0 z-50 flex items-center justify-center;
+  background: rgb(var(--c-surface-base) / 0.7);
+  backdrop-filter: blur(6px);
+}
+
+/* ─── Toast notifications ────────────────────────────────────────────────── */
+.toast-enter {
+  animation: slideUp 0.2s ease-out;
+}
+.toast-exit {
+  animation: slideDown 0.2s ease-in;
+}
+
+/* ─── Input base utility ─────────────────────────────────────────────────── */
+.input-base {
+  @apply w-full px-3 py-2 rounded-lg border border-border-default bg-surface-raised text-text-primary
+    placeholder:text-text-muted text-sm
+    hover:border-border-muted
+    focus:outline-none focus:ring-2 focus:ring-accent-blue/25 focus:border-accent-blue
+    transition;
+}
+select.input-base {
+  @apply cursor-pointer;
+}
+
+/* ─── Typing dots (3-dot bounce animation) ───────────────────────────────── */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* dot 1 = ::before, dot 2 = inner <span>, dot 3 = ::after */
+.typing-dots::before,
+.typing-dots::after,
+.typing-dots > span {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  animation: typing-bounce 1.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.typing-dots::before {
+  animation-delay: 0s;
+}
+.typing-dots > span {
+  animation-delay: 0.2s;
+}
+.typing-dots::after {
+  animation-delay: 0.4s;
+}
+
+/* ─── Titlebar drag ──────────────────────────────────────────────────────── */
+.titlebar-drag-region {
+  -webkit-app-region: drag;
+}
+.titlebar-drag-region * {
+  -webkit-app-region: no-drag;
+}
+
+/* ─── Font size variants ─────────────────────────────────────────────────── */
+html.font-sm {
+  font-size: 13px;
+}
+html.font-md {
+  font-size: 14px;
+}
+html.font-lg {
+  font-size: 16px;
+}
+
+/* ─── react-grid-layout resize handles (dark mode) ───────────────────────── */
+.react-resizable-handle {
+  position: absolute !important;
+  width: 40px !important;
+  height: 40px !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  cursor: se-resize !important;
+  background: none !important;
+  background-image: none !important;
+}
+.react-resizable-handle::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  right: 6px !important;
+  bottom: 6px !important;
+  width: 14px !important;
+  height: 14px !important;
+  border-right: 2px solid var(--border-muted) !important;
+  border-bottom: 2px solid var(--border-muted) !important;
+  border-radius: 0 0 4px 0 !important;
+  transition: border-color 0.15s ease !important;
+}
+.react-grid-item:hover .react-resizable-handle::after {
+  border-color: var(--accent-blue) !important;
+}
+/* Subtle dashed border on panels while in edit mode grid */
+.board-grid .react-grid-item {
+  border: 1px dashed var(--border-default);
+  border-radius: 12px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.board-grid .react-grid-item:hover {
+  border-color: rgb(var(--c-accent-blue) / 0.4);
+  box-shadow: 0 0 0 1px rgb(var(--c-accent-blue) / 0.1);
+}
+.board-grid .react-grid-item.react-draggable-dragging {
+  border-color: var(--accent-blue);
+  box-shadow: var(--shadow-popover);
+  z-index: 100;
+}
+/* Drag handle cursor hint in edit mode */
+.board-grid .board-panel-drag-handle {
+  cursor: grab;
+}
+.board-grid .board-panel-drag-handle:active {
+  cursor: grabbing;
+}

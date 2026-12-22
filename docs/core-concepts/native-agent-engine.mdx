@@ -1,0 +1,114 @@
+---
+title: 'Native Agent Engine (NAE)'
+description: 'How NAE orchestrates sub-agents, manages context, and maintains memory across long sessions — all with direct LLM API calls on your device.'
+icon: 'brain'
+---
+
+The **Native Agent Engine** (NAE) is MIRA's default reasoning engine. It talks directly to your configured LLM provider and handles everything a complex, long-running session demands — without you having to manage it.
+
+## Architecture
+
+NAE runs as a Python process started by MIRA's main process, which talks to it over stdin/stdout. On each chat query, NAE:
+
+1. Loads relevant memory — your saved preferences and lessons from earlier sessions
+2. Checks the token budget and compacts the conversation if needed
+3. Assesses the task's complexity and picks **single-agent** or **multi-agent** execution
+4. In single-agent mode, creates a short step-by-step plan and works through it, calling tools such as `code_interpreter`, `generate_document` and your MCP tools
+5. Streams progress, tool calls and the answer back to the UI
+6. Reflects on the result and records lessons for future sessions
+
+## Context management
+
+Managing a long session's context is the hardest problem in agentic AI. NAE handles it automatically across four layers:
+
+### Token budget
+
+NAE maintains a real-time token ledger accounting for every token committed to the context window:
+
+- System prompt
+- Conversation history
+- Injected documents
+- Tool call results
+- Reserved output zone
+
+The **context budget** (default: **120,000 tokens**) is the maximum the engine may consume. A separate **max output tokens** cap (default: **8,000 tokens**) is sent with every API call.
+
+When utilisation exceeds the **compaction warn threshold** (default: **75%**), NAE compacts the context back down to about **55%** of the budget before the next call. The **4 most recent turns** are always kept intact.
+
+### Automatic compaction
+
+Two compaction strategies run in sequence as needed:
+
+1. **Sliding window** — evicts the oldest turns from the context while preserving the most recent K turns
+2. **Selective pruning** — identifies and removes low-value content (verbose tool outputs, intermediate reasoning chains that have been superseded) without truncating the timeline
+
+### Conversation summarisation
+
+When history grows too long, NAE compresses the oldest turns into a compact narrative summary via a dedicated lightweight LLM call. The summary replaces the raw turns in context. The original turns are preserved in the session database for potential retrieval.
+
+The summary is clearly labelled in the context so the model understands its provenance.
+
+### Episodic memory
+
+Key facts, decisions, and entities from earlier in the session are extracted and re-injected as a compact "memory" block at the start of each new turn. The agent remembers what matters, even after compaction has removed the original turns.
+
+### Cross-session memory
+
+NAE also learns across sessions. It stores your stated preferences and lessons from its own reflections in the `memory/` folder of your data directory, and injects the relevant ones into future sessions. See [Memory](/core-concepts/memory).
+
+## Execution modes
+
+There is no mode setting. Before each chat query, a lightweight **complexity assessor** call decides how NAE should work:
+
+| Mode | When it is used | Behaviour |
+| --- | --- | --- |
+| **Single-agent** | Most queries, and whenever the assessment fails | One agent creates a short plan (up to 10 steps) and works through it. A failing step is retried up to 3 times, and the plan can be regenerated up to 2 times. |
+| **Multi-agent** | Tasks the assessor judges to have independent parts | The task is split into sub-tasks, each handled by an isolated sub-agent. An orchestrator synthesises the results. |
+
+Workflow steps always run single-agent, without a separate plan — the workflow template already defines the steps.
+
+### Sub-agent lifecycle (multi-agent mode)
+
+```
+Orchestrator receives query
+       │
+       ▼
+Decompose into N sub-tasks
+       │
+   ┌───┼───┐
+   ▼   ▼   ▼
+ A₁  A₂  A₃   ← sub-agents run concurrently (up to parallelism limit)
+   │   │   │
+   └───┼───┘
+       ▼
+ Orchestrator synthesises results
+       │
+       ▼
+ Final unified answer → streamed to UI
+```
+
+Configurable limits: **max sub-agents** (default: 4) and **sub-agent parallelism** (default: 2).
+
+## Built-in tools
+
+| Tool | What it does |
+| --- | --- |
+| `code_interpreter` | Runs Python in a restricted local REPL (same allowed libraries as RLM). Variables persist across calls in a session. |
+| `generate_document` | Creates PDF, Word (DOCX), Excel (XLSX) or PowerPoint (PPTX) files, saved to `generated-files/` and shown as download cards in chat |
+
+## MCP tool integration
+
+NAE integrates with any connected MCP server. Tool calls are made directly from the engine process. Each call is subject to a configurable **MCP tool timeout** (default: 10 seconds). Failing tool calls surface an error in the response and do not crash the session. Tools run without an approval prompt, so only connect servers you trust.
+
+## Provider support
+
+| Provider        | Models (examples)                                                            |
+| --------------- | ---------------------------------------------------------------------------- |
+| **OpenAI**      | gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-3.5-turbo                              |
+| **Anthropic**   | claude-3-5-sonnet, claude-3-5-haiku, claude-3-opus                           |
+| **AWS Bedrock** | eu/us.anthropic.claude-sonnet-4, claude-3-5-sonnet-v2                        |
+| **Ollama**      | llama3.2, llama3.1, mistral, qwen2.5-coder, deepseek-r1, and any local model |
+
+## Configuration reference
+
+See [NAE Settings Reference](/configuration/nae-settings) for all configurable parameters with their defaults and allowed ranges.

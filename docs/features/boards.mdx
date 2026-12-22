@@ -1,0 +1,126 @@
+---
+title: 'Boards'
+description: 'Build live dashboards from files, databases, or MCP tools by describing what you want to see.'
+icon: 'layout-dashboard'
+---
+
+A **Board** is a dashboard of charts, KPIs, and tables. You describe the board in plain language, and MIRA writes the SQL and chooses the charts. Data is queried locally with DuckDB.
+
+Open Boards with **⌘4**.
+
+<Info>
+  Boards use the **NAE** engine and the model set in **Settings → Engine** to generate panels and
+  answer questions. Configure NAE before creating a board.
+</Info>
+
+## Create a board
+
+<Steps>
+  <Step title="Start a new board">
+    Click **+** (**New board**) in the board list, type a name, and press **Enter** or click **Create**.
+  </Step>
+  <Step title="Data Source">
+    Add one or more data sources. See [Data sources](#data-sources).
+  </Step>
+  <Step title="Build">
+    Under **Describe your board**, write what you want to see. For example: *"Show net sales trend, sales by category, and top 10 products."* You can also pick a template: **Trading Flash**, **Financial Summary**, or **Pipeline Tracker**.
+
+    Press **⌘Enter** to generate. MIRA shows its progress: discovering the schema, recommending chart types, generating SQL, and finalising the spec.
+
+    Review the panels. You can view and edit the SQL for each panel, click **Run Query** to test it, and use **Refine with AI** to request changes. Click **Preview** to see the board.
+
+  </Step>
+  <Step title="Schedule">
+    Choose how the data refreshes. See [Refresh](#refresh). Click **Save Board**.
+  </Step>
+</Steps>
+
+## Data sources
+
+| Source           | What you enter                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Local File**   | A CSV, TSV, JSON, or Parquet file. Pick it or drag it in.                                                         |
+| **SQL Database** | **Driver** (PostgreSQL, MySQL, or SQL Server), **Host**, **Port**, **Database**, **Username**, **Password**       |
+| **Snowflake**    | **Account**, **Warehouse**, **Database**, **Schema**, **Username**, **Password**                                  |
+| **Databricks**   | **Host URL**, **HTTP Path**, **Access Token**                                                                     |
+| **MCP Server**   | A connected **MCP Server**, a **Tool Name**, and optionally a **Result File Path**. The tool must return a table. |
+
+Local files are watched. When a file changes, the board reloads it.
+
+<Note>
+  Database passwords, access tokens and connection strings are stored in the encrypted credential
+  store, not in `mira.db`. When you edit a source, leave a password field blank to keep the saved
+  value. Exported boards never include credentials. Use a read-only database user where you can.
+</Note>
+
+### Cache mode
+
+Each source has a cache mode:
+
+| Mode            | Behaviour                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| **Full Cache**  | All data is copied to `board_cache.duckdb` on disk. Fastest. Use only for non-sensitive data.       |
+| **Schema-Only** | Only column names and types are stored. Query results are kept in memory only. This is the default. |
+| **No Cache**    | The source is queried directly every time.                                                          |
+
+## Panel types
+
+**KPI**, **Line Chart**, **Bar Chart**, **Area Chart**, **Pie Chart**, **Donut**, **Scatter**, **Heatmap**, **Funnel**, **Histogram**, **Box Plot**, **Waterfall**, **Table**, and **Text** (Markdown).
+
+Panels sit on a 12-column grid. Drag them to move them, and drag the corner to resize.
+
+If you edit a panel's SQL yourself, the panel is marked **edited**. MIRA will not overwrite it when you refine the board with AI.
+
+## Filters
+
+If the board has filters, they appear in the **Filters** bar above the panels. Filter types are drop-down list, text search, number range (**Min** / **Max**), and date range. Changes apply to every panel that uses the column. Click **Clear Filters** to reset them.
+
+## Ask about your data
+
+Click **Ask about data** (or press **⌘⇧Q**) to open the Q&A panel. Ask a question in plain language, such as _"Which category is underperforming?"_
+
+MIRA sends the model the board's schema, each panel's title and SQL, the active filters, and up to 200 rows of each panel's current data as CSV. The model does not run code for Q&A.
+
+<Note>
+  Q&A sends board data to your model provider. Use a local Ollama model if the data must stay on
+  your machine.
+</Note>
+
+## Refresh
+
+Click **Refresh data** (or press **⌘R**) to refresh manually. A status badge shows when the board last refreshed, when it refreshes next, and whether the last refresh failed.
+
+Schedule options:
+
+| Option       | Behaviour                                                       |
+| ------------ | --------------------------------------------------------------- |
+| **Manual**   | Refresh only when you ask                                       |
+| **Interval** | Refresh every N minutes                                         |
+| **Cron**     | Use a cron expression, such as `0 9 * * 1-5` (9:00 on weekdays) |
+| **Event**    | Refresh when MIRA starts                                        |
+
+## Manage boards
+
+In the board list, hover over a board to **Export**, **Duplicate**, or **Delete** it. Built-in boards cannot be deleted. Use the search box to filter boards.
+
+Exported boards are JSON files with the panels, layout, sources, and schedule. Credentials are removed.
+
+To import a board, click the **Upload** icon at the top of the board list and pick an exported `.json` file. Database sources in an imported board have no credentials — open **Sources** and enter them again.
+
+Click **Version history** in a board to see earlier versions and restore one. MIRA keeps the latest 20 versions.
+
+## Board settings
+
+Go to **Settings → Boards**:
+
+| Setting                                     | Default     | Effect                                                                             |
+| ------------------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| **Default Cache Mode**                      | Schema-Only | Cache mode for new sources                                                         |
+| **Encrypt cache at rest**                   | Off         | **Coming soon.** The toggle is disabled; the cache file is not encrypted.          |
+| **Auto-purge after inactivity**             | 7 days      | Delete cached data for boards you haven't opened. 0 turns it off.                  |
+| **Max disk cache size**                     | 2048 MB     | Limit for `board_cache.duckdb`                                                     |
+| **Allow Q&A data snapshots in history**     | Off         | When off, Q&A history keeps answers only, not data                                 |
+| **Disable full cache for external sources** | Off         | Allow only Schema-Only or No Cache for SQL, Snowflake, Databricks, and MCP sources |
+| **Disable data export from boards**         | Off         | Block data export. Exporting the board definition is still allowed.                |
+
+Click **Save Settings** to apply.

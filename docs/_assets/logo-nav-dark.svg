@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 40" height="40">
+  <defs>
+    <linearGradient id="lnd-g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2aa8f8"/>
+      <stop offset="100%" stop-color="#006dc8"/>
+    </linearGradient>
+  </defs>
+  <!-- Blue gradient rounded-square icon -->
+  <rect x="2" y="3" width="35" height="35" rx="9" fill="url(#lnd-g)"/>
+  <!-- Bold white M — vector path, no font dependency -->
+  <path d="M 8,10 L 8,31 L 13,31 L 13,20 L 19.5,27 L 26,20 L 26,31 L 31,31 L 31,10 L 26,10 L 19.5,20 L 13,10 Z" fill="#ffffff"/>
+  <!-- MIRA wordmark -->
+  <text x="47" y="29"
+    font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
+    font-weight="700"
+    font-size="22"
+    fill="#ffffff"
+    letter-spacing="-0.3">MIRA</text>
+</svg>

@@ -1,0 +1,41 @@
+---
+title: 'Memory'
+description: 'How the Native Agent Engine remembers facts, preferences, and lessons across turns and sessions.'
+icon: 'brain'
+---
+
+The Native Agent Engine (NAE) has memory. The RLM engine does not.
+
+All memory is stored as JSON files in the `memory/` folder of your [data directory](/core-concepts/privacy-and-data). Nothing is sent anywhere except as part of a prompt to the model you configured.
+
+## Types of memory
+
+| Type                   | What it holds                                                              | File                                                 |
+| ---------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Episodic**           | Key facts taken from each answer in a session                              | `mira_nae_episodes_<session>.json` (one per session) |
+| **User preferences**   | Preferences you state, such as "always use pie charts" or "export as xlsx" | `user_memory.json`                                   |
+| **Reflection lessons** | Lessons from corrections, failed tool calls, and regenerated answers       | `reflection_lessons.json`                            |
+
+NAE also has a short-lived working scratchpad. It is cleared at the end of each turn and never saved.
+
+## How memory is used
+
+Before each NAE turn, MIRA picks the memories most relevant to your question and adds them to the system prompt as a `[MEMORY]` block. Up to 10 items are added. Relevance is a keyword match, weighted by how confident MIRA is in each memory.
+
+A preference is only used after MIRA has seen it often enough to be confident. One-off requests do not become permanent.
+
+## When memories are saved
+
+- **Episodic facts** are saved after each answer.
+- **Preferences and lessons** are copied from a session into global memory when you delete the session and when you quit MIRA. The session's episodic file is then cleared.
+- Episodic files older than 7 days are deleted when the engine starts.
+
+## Project conventions
+
+NAE also reads convention files from your data directory: `CLAUDE.md`, `.cursorrules`, `CONTRIBUTING.md`, and `README.md`. It keeps only sections about style, format, output, charts, reports, citations, or tone, and at most 4,000 characters per file. These are added to the system prompt.
+
+## View or clear memory
+
+There is no memory screen in the app yet. You can open the JSON files in any text editor.
+
+To clear only memory, quit MIRA and delete the `memory/` folder. **Settings → Reset Data** also deletes memory, along with your conversations.

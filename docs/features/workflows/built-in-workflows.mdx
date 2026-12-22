@@ -1,0 +1,45 @@
+---
+title: 'Built-in Workflows'
+description: 'Seven multi-step pipelines that ship with every MIRA installation.'
+icon: 'package'
+---
+
+<Note>
+  Built-in workflows are starting points. Duplicate one and tune its steps to fit your work.
+</Note>
+
+MIRA ships with seven built-in workflows. They are read-only and run on either engine. Every one follows the same shape:
+
+1. **Pre-flight Input Check** (`human_review`) — MIRA restates your request, lists what it needs, and waits. Reply **APPROVED** (optionally with clarifications) to continue, or **STOP** to cancel.
+2. **Analysis steps** (`prompt`) — each builds on the previous step's output.
+3. **Review checkpoint** (`human_review`) — most workflows pause again so you can steer the final output.
+4. **Final report** (`transform`) — a complete, self-contained deliverable.
+
+## The workflows
+
+| Workflow                             | Steps                                                                                                                                                             | What it produces                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| **Research Report Pipeline**         | Pre-flight → Gather & Extract → Critical Analysis → Analysis Review → Final Research Report                                                                       | A structured research report                                |
+| **Document Deep Dive**               | Pre-flight → Extract Key Information → Classify & Contextualise → Deep Analysis → Insight Review → Final Document Insight Report                                  | A report answering your question about an attached document |
+| **Data Analysis & Insights**         | Pre-flight → Data Profiling → Statistical Analysis & Pattern Detection → Business Interpretation & Recommendations → Findings Review → Final Data Insights Report | An actionable data report                                   |
+| **Content Creation Pipeline**        | Pre-flight → Research & Outline → Outline Approval → Write First Draft → Polish & Refine → Final Content Piece                                                    | Publication-ready content                                   |
+| **Strategic Decision Brief**         | Pre-flight → Problem Framing → Options Analysis → Risk & Feasibility → Decision Review → Final Strategic Decision Brief                                           | An executive decision brief with a recommendation           |
+| **Meeting Intelligence Pipeline**    | Pre-flight → Extract Discussions & Decisions → Action Item Register → Follow-up Communications → Final Meeting Intelligence Report                                | Decisions, owned action items, and draft follow-ups         |
+| **Financial Due Diligence Pipeline** | Pre-flight → Financial Statement Analysis → Valuation & Benchmarking → Risk Assessment & Red Flags → Findings Review → Final Due Diligence Report                 | A due-diligence report with a financial health verdict      |
+
+<Tip>
+  Document Deep Dive, Data Analysis & Insights, Meeting Intelligence, and Financial Due Diligence
+  work best with a file attached to the chat (open the Documents panel with ⌘D).
+</Tip>
+
+## Duplicating a built-in workflow
+
+1. Press **⌘3** to open Workflows.
+2. Select a built-in workflow.
+3. Click **Duplicate**.
+4. Rename the copy and edit any step.
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/workflows/built-in-workflows.mdx)
+</Note>

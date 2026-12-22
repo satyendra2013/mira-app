@@ -1,0 +1,61 @@
+---
+title: "Adding a stdio MCP Server"
+description: "Connect a local command-line MCP server to MIRA."
+icon: "terminal"
+---
+
+A **stdio** MCP server runs as a subprocess on your machine. MIRA starts it with a command and talks to it over stdin/stdout. No network port is needed.
+
+## Prerequisites
+
+- The server's command (for example `npx`, `uvx`, or `python3`) must be installed and runnable.
+- Check it works first, for example with `npx -y @modelcontextprotocol/inspector <your-command>`.
+
+## Add the server
+
+<Steps>
+  <Step title="Open Settings → MCP Servers">
+    Press **⌘,** and open the **MCP Servers** tab.
+  </Step>
+  <Step title="Fill in Add MCP Server">
+    - **Name** — a short name, for example `Filesystem`.
+    - **Transport** — **stdio (subprocess)**.
+    - **Command** — the program to run, for example `npx`.
+    - **Args (space-separated)** — for example `-y @modelcontextprotocol/server-filesystem /path/to/dir`.
+  </Step>
+  <Step title="Choose scope">
+    Tick **Apply to all sessions (global)** to make it available in every chat. Leave it clear to turn it on per chat. See [Session vs Global](/features/mcp-tools/session-vs-global).
+  </Step>
+  <Step title="Click Add Server">
+    The server appears in the list with a `global` or `session` badge.
+  </Step>
+</Steps>
+
+| Server | Command | Args |
+|--------|---------|------|
+| Filesystem | `npx` | `-y @modelcontextprotocol/server-filesystem /path/to/dir` |
+| Custom Python script | `python3` | `/path/to/my_mcp_server.py` |
+
+<Note>Args are split on spaces, so paths with spaces won't work as one argument.</Note>
+
+## Adding secrets (environment variables)
+
+1. In the server list, click the key icon (**Manage secrets**).
+2. Click **Add secret**, choose **ENV**, and enter the variable name and value (for example `GITHUB_TOKEN`).
+3. Click **Save secrets**.
+
+ENV secrets are passed as environment variables when the subprocess starts. Values are encrypted with your OS's secure storage and saved in `credentials.json` — see [Privacy & Data](/core-concepts/privacy-and-data). They are not part of exported skills or workflows.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| Server shows an error | Run the same command in a terminal to see the raw error |
+| No tools appear | Make sure the server writes only MCP JSON-RPC to stdout (send logs to stderr) |
+| Secret not picked up | Check the variable name matches exactly what the server expects |
+
+<Warning>
+  MIRA doesn't ask before calling a tool. Only add servers you trust.
+</Warning>
+
+<Note>Edit this page — [Open a pull request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/mcp-tools/adding-stdio-server.mdx)</Note>

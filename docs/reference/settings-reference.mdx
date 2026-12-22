@@ -1,0 +1,88 @@
+---
+title: 'Settings Reference'
+description: 'Complete reference for every setting available in the MIRA Settings panel.'
+icon: 'settings'
+---
+
+Press **⌘,** (Ctrl+, on Windows/Linux) or click the gear icon to open Settings. Press **Esc** to close. Settings has nine tabs, in this order:
+
+| Tab               | What it controls                                      | Details                                                                |
+| ----------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
+| **Engine**        | Active engine (NAE or RLM) and its model/settings     | [NAE](/configuration/nae-settings), [RLM](/configuration/rlm-settings) |
+| **Bedrock / AWS** | AWS access key, secret, session token, default region | [AWS Bedrock](/configuration/providers/bedrock)                        |
+| **API Tokens**    | Provider keys stored as environment variables         | [API Tokens](/configuration/api-tokens)                                |
+| **MCP Servers**   | Global and session MCP servers and their secrets      | [What is MCP?](/features/mcp-tools/what-is-mcp)                        |
+| **Preferences**   | Theme, font size, behaviour toggles, log level        | [Preferences](/configuration/preferences)                              |
+| **Evals**         | Automatic evaluation, privacy, retention, concurrency | [Eval overview](/eval-framework/overview)                              |
+| **Boards**        | Board cache mode, purge, size limit, privacy          | See [Boards](#boards) below                                            |
+| **Observability** | Structured JSONL run logs                             | See [Observability](#observability) below                              |
+| **Reset Data**    | Delete chat and eval history                          | [Reset Data](/configuration/reset-data)                                |
+
+## Engine
+
+Two cards pick the active engine. **NAE** is the default on a fresh install (OpenAI, `gpt-4o`). Only the active engine's process runs, and only its configuration is shown below the cards.
+
+| Engine | Defaults                                                                                                        | Save button               |
+| ------ | --------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| NAE    | OpenAI `gpt-4o`, context budget 120k tokens, max output 8,000 tokens                                            | **Save NAE Settings**     |
+| RLM    | Bedrock `eu.anthropic.claude-sonnet-4-20250514-v1:0`, `eu-west-1`, temperature 0.7, 4,096 tokens, 30 iterations | **Save & restart bridge** |
+
+## Bedrock / AWS
+
+| Field                 | Required | Notes                           |
+| --------------------- | -------- | ------------------------------- |
+| **Access Key ID**     | Yes      |                                 |
+| **Secret Access Key** | Yes      |                                 |
+| **Session Token**     | No       | For temporary / SSO credentials |
+| **Default Region**    | —        | Dropdown of AWS regions         |
+
+Buttons: **Save to keychain** and **Test connection**. Credentials are encrypted with Electron `safeStorage` and saved to `credentials.json`.
+
+## API Tokens
+
+Each token has a label, an environment variable name, a value, and an optional description. Presets: **OpenAI API Key** (`OPENAI_API_KEY`), **Anthropic API Key** (`ANTHROPIC_API_KEY`), **Ollama Base URL** (`OLLAMA_BASE_URL`).
+
+## MCP Servers
+
+Add a server with a **Name**, a **Transport** (`stdio` or `SSE (HTTP)`), and either a **Command** + arguments or a **URL**. **Global** servers are added to every session; **Session** servers only to sessions that enable them. Secrets are passed as environment variables (stdio) or HTTP headers (URL servers). URL servers try Streamable HTTP first, then SSE.
+
+## Evals
+
+| Setting                            | Default | Notes                                                                    |
+| ---------------------------------- | ------- | ------------------------------------------------------------------------ |
+| **Enable Automatic Evaluation**    | Off     | Saves immediately. Captures and scores responses against active profiles |
+| **Local-Only Mode**                | Off     | Disables LLM judge evals so no response content leaves your device       |
+| **Keep eval results for**          | 90 days | 7 / 30 / 90 / 180 days / Forever                                         |
+| **Max concurrent LLM judge evals** | 2       | 1–4                                                                      |
+
+Also shows the `evals.db` size and a **Clean up** button. Click **Save Settings** to apply.
+
+## Boards
+
+| Setting                                     | Default     | Notes                                                                     |
+| ------------------------------------------- | ----------- | ------------------------------------------------------------------------- |
+| **Default Cache Mode**                      | Schema-only | Full / Schema-only / No Cache; can be overridden per source               |
+| **Encrypt cache at rest**                   | Off         | Coming soon — the toggle is disabled and the cache is not encrypted       |
+| **Auto-purge after inactivity**             | 7 days      | 0 = never                                                                 |
+| **Max disk cache size**                     | 2,048 MB    | 100–20,480 MB; oldest boards evicted first                                |
+| **Allow Q&A data snapshots in history**     | Off         | When off, Q&A answers are saved as text only                              |
+| **Disable full cache for external sources** | Off         | Limits SQL, Snowflake, Databricks, MCP sources to Schema-only or No Cache |
+| **Disable data export from boards**         | Off         | Spec export is still allowed                                              |
+
+## Observability
+
+| Setting                 | Default | Notes                                                                                 |
+| ----------------------- | ------- | ------------------------------------------------------------------------------------- |
+| **Structured Run Logs** | Off     | Writes `logs/{rlm,nae}/<session>/<query>.jsonl` in the data folder. No restart needed |
+| **Retention**           | 7 days  | 7 / 14 / 30 / 60 / 90 days / Keep forever                                             |
+
+Buttons: **Clean up** (delete logs older than retention) and **Clear all**.
+
+## Reset Data
+
+Deletes sessions, messages, documents, and eval runs. Keeps skills, workflows, boards, settings, credentials, and MCP servers. Type `RESET` to confirm. See [Reset Data](/configuration/reset-data).
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/reference/settings-reference.mdx)
+</Note>

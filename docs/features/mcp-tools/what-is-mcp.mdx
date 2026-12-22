@@ -1,0 +1,59 @@
+---
+title: "What is MCP?"
+description: "How the Model Context Protocol lets MIRA call external tools without writing integration code."
+icon: "plug"
+---
+
+**Model Context Protocol (MCP)** is an open standard that lets AI agents discover and call external tools through a lightweight JSON-RPC interface. MIRA implements the MCP client side — any MCP-compatible server can expose tools that both reasoning engines can invoke automatically.
+
+## Why MCP matters
+
+Without MCP, every new tool requires a custom integration. With MCP, any tool that speaks the protocol is immediately available to MIRA:
+
+- **No custom code** — add a server URL or command, and the tools appear automatically
+- **Scoped** — make a server available everywhere or only in the chats that need it
+
+<Warning>
+  MIRA does not ask for approval before a tool is called. Only add servers you trust. See
+  [Session vs Global](/features/mcp-tools/session-vs-global#security-model).
+</Warning>
+
+## How it works
+
+```
+┌─────────────┐      JSON-RPC 2.0        ┌─────────────────────┐
+│   MIRA NAE  │ ─── list_tools ────────► │   MCP Server        │
+│   or RLM    │ ◄── tool definitions ─── │  (stdio or SSE)     │
+│             │ ─── call_tool ─────────► │                     │
+│             │ ◄── tool result ──────── │                     │
+└─────────────┘                          └─────────────────────┘
+```
+
+1. MIRA connects to the server and calls `list_tools` to discover available tools.
+2. Tool definitions (name, description, JSON schema for inputs) are injected into the engine's context.
+3. When the engine decides to use a tool it calls `call_tool` with validated arguments.
+4. The server executes the tool and returns the result as text or structured data.
+
+## Transport types
+
+MIRA supports two MCP transports:
+
+| Transport | Description | Best for |
+|-----------|-------------|----------|
+| **stdio** | MCP server runs as a subprocess; MIRA communicates via stdin/stdout | Local CLI tools, scripts |
+| **SSE (HTTP)** | MCP server runs over HTTP; MIRA tries Streamable HTTP first, then falls back to SSE | Remote APIs, shared team servers |
+
+With the RLM engine, tools are exposed as Python functions named after the server, so the generated code can call them directly. With NAE, they are offered to the model as tools.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Add a stdio server" icon="terminal" href="/features/mcp-tools/adding-stdio-server">
+    Connect a local CLI-based MCP server
+  </Card>
+  <Card title="Add a remote server" icon="wifi" href="/features/mcp-tools/adding-sse-server">
+    Connect a remote HTTP-based MCP server
+  </Card>
+</CardGroup>
+
+<Note>Edit this page — [Open a pull request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/mcp-tools/what-is-mcp.mdx)</Note>

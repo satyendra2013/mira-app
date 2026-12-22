@@ -1,0 +1,144 @@
+---
+title: 'Workflow Import & Export'
+description: 'Share workflows as portable JSON files and restore previous versions.'
+icon: 'arrow-right-left'
+---
+
+Workflows can be exported as self-contained JSON files and imported on any MIRA installation. Exports capture all steps, routing rules, and metadata — no credentials or session data are included.
+
+## Exporting a workflow
+
+<Steps>
+  <Step title="Open Workflows">Press ⌘3 to open the Workflows view.</Step>
+  <Step title="Select the workflow">Click the workflow card, then click **⋮ → Export**.</Step>
+  <Step title="Save the file">Choose a location and save as `[workflow-name].json`.</Step>
+</Steps>
+
+## Importing a workflow
+
+<Steps>
+  <Step title="Open Workflows">Press ⌘3.</Step>
+  <Step title="Click Import">Click the **Import** button at the top of the workflow list.</Step>
+  <Step title="Select the JSON file">
+    Pick the `.json` file. The workflow appears in your list immediately and is ready to run.
+  </Step>
+</Steps>
+
+## Workflow JSON format
+
+The exported JSON mirrors the internal workflow schema exactly. All fields are required unless marked optional.
+
+```json
+{
+  "name": "My Custom Pipeline",
+  "description": "What this workflow does — shown in the workflow card.",
+  "trigger": "manual",
+  "isEnabled": true,
+  "skillId": null,
+  "tags": [],
+  "steps": [
+    {
+      "stepOrder": 0,
+      "name": "Clarify Scope",
+      "description": "Restate the user request clearly before proceeding.",
+      "stepType": "prompt",
+      "conditionExpr": "",
+      "promptTemplate": "Restate the following request in precise, unambiguous terms:\n\n{{input}}",
+      "outputFormat": "markdown",
+      "onSuccess": "continue",
+      "onFailure": "retry:2"
+    },
+    {
+      "stepOrder": 1,
+      "name": "Human Review",
+      "description": "Pause for the user to review and approve before continuing.",
+      "stepType": "human_review",
+      "conditionExpr": "",
+      "promptTemplate": "",
+      "outputFormat": "text",
+      "onSuccess": "continue",
+      "onFailure": "abort"
+    },
+    {
+      "stepOrder": 2,
+      "name": "Format Output",
+      "description": "Transform the previous step's output into a final Markdown report.",
+      "stepType": "transform",
+      "conditionExpr": "",
+      "promptTemplate": "Format the following as a structured Markdown report:\n\n{{prev_output}}",
+      "outputFormat": "markdown",
+      "onSuccess": "continue",
+      "onFailure": "skip"
+    }
+  ]
+}
+```
+
+### Workflow root fields
+
+| Field         | Type           | Required | Notes                                                                      |
+| ------------- | -------------- | -------- | -------------------------------------------------------------------------- |
+| `name`        | string         | ✅       | Displayed on the workflow card                                             |
+| `description` | string         | ✅       | One-line summary                                                           |
+| `trigger`     | string         | ✅       | `"manual"` (user starts it) or `"auto"` (starts with session)              |
+| `isEnabled`   | boolean        | ✅       | `true` to make the workflow selectable                                     |
+| `skillId`     | string \| null | ✅       | ID of a skill linked to this workflow, or `null`. Not applied automatically yet. |
+| `tags`        | string[]       | ✅       | User-defined labels for filtering. Use `[]` for none.                      |
+| `steps`       | Step[]         | ✅       | Ordered array of steps — executed top to bottom by `stepOrder`             |
+
+### Step fields
+
+| Field            | Type   | Required | Notes                                                                                          |
+| ---------------- | ------ | -------- | ---------------------------------------------------------------------------------------------- |
+| `stepOrder`      | number | ✅       | Zero-based execution order. Must be sequential: 0, 1, 2, …                                     |
+| `name`           | string | ✅       | Short label shown in the workflow progress bar                                                 |
+| `description`    | string | ✅       | Longer explanation of what this step does                                                      |
+| `stepType`       | string | ✅       | See valid values below                                                                         |
+| `conditionExpr`  | string | ✅       | Question stored on `condition` steps. Leave `""` for other types. Not evaluated yet.           |
+| `promptTemplate` | string | ✅       | The prompt sent to the LLM. For `human_review` steps, the message shown to you in the chat.   |
+| `outputFormat`   | string | ✅       | See valid values below                                                                         |
+| `onSuccess`      | string | ✅       | Stored; not enforced yet                                                                       |
+| `onFailure`      | string | ✅       | Stored; not enforced yet                                                                       |
+
+**`stepType` valid values:**
+
+- `"prompt"` — send `promptTemplate` to the LLM and collect output
+- `"transform"` — same as `prompt`; use it for steps that reshape earlier output
+- `"condition"` — same as `prompt` for now; `conditionExpr` is stored but does not branch
+- `"human_review"` — pause, show `promptTemplate` in the chat, and continue when you reply
+
+**`outputFormat` valid values:** `"text"` · `"markdown"` · `"json"` · `"code"` · `"table"`
+
+**`onSuccess` valid values:** `"continue"` · `"pause"`
+
+**`onFailure` valid values:** `"retry:1"` · `"retry:2"` · `"retry:3"` · `"skip"` · `"abort"` · `"continue"`
+
+### Template variables
+
+| Variable          | Resolves to                                         |
+| ----------------- | --------------------------------------------------- |
+| `{{input}}`       | The original user message that started the workflow |
+| `{{prev_output}}` | The outputs of all earlier steps                    |
+| `{{document}}`    | The text of the documents enabled in the chat (CSV files are read as files, not inlined) |
+
+## Version history
+
+MIRA saves a new version each time you save a workflow. To access version history:
+
+1. Open the workflow editor.
+2. Click **⋮ → Version History**.
+3. Browse versions by timestamp.
+4. Click **Restore** to roll back — this creates a new version entry rather than overwriting the history.
+
+## Distributing workflows to your team
+
+1. Export the workflow JSON.
+2. Commit the file to your team's shared repository.
+3. Each team member imports the file into their MIRA installation.
+
+Because workflows reference only template variables (not local paths or credentials), the same JSON runs identically on any machine.
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/workflows/import-export.mdx)
+</Note>

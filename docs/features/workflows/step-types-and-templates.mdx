@@ -1,0 +1,73 @@
+---
+title: 'Step Types & Templates'
+description: 'Reference for the four step types and the template variables available in workflow steps.'
+icon: 'layers'
+---
+
+Every workflow step has a **type**, an **instruction** (prompt template), and an **output format** (`text`, `json`, `code`, `table`, or `markdown`).
+
+## Step types
+
+| Type             | What happens                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Prompt**       | Sends the instruction, with variables filled in, to the active engine and waits for the answer.                                       |
+| **Transform**    | Runs exactly like Prompt. Use it to signal that the step reshapes earlier output (for example, the final report).                     |
+| **Condition**    | **Coming soon.** Not offered for new steps. Condition steps in imported workflows run exactly like Prompt and don't branch.           |
+| **Human Review** | Pauses the workflow and posts the instruction in the chat. Your next message becomes this step's output, then the workflow continues. |
+
+<Warning>
+  **Coming soon:** condition branching and On success / On failure routing. Steps always run in
+  order. See [Routing Rules](/features/workflows/routing-rules).
+</Warning>
+
+### Writing a Human Review step
+
+A Human Review step doesn't call the model. Write its instruction as the message you want to see — you can use `{{input}}` and `{{prev_output}}` in it. For example:
+
+```
+Here is the analysis so far:
+
+{{prev_output}}
+
+Reply APPROVED to write the final report, or tell me what to change.
+```
+
+Whatever you reply is passed to the next steps as part of `{{prev_output}}`.
+
+## Template variables
+
+| Variable          | Resolves to                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `{{input}}`       | The message you sent to start the workflow.                                                                          |
+| `{{prev_output}}` | The outputs of **all** earlier steps (including your Human Review replies), each under a `### Step N: name` heading. |
+| `{{document}}`    | The text of the documents enabled in the chat. CSV files are not inlined; the engine reads them as files instead.    |
+
+Type `{{` in the instruction box to get suggestions, or click a variable chip to insert it.
+
+<Note>
+  If a step uses `{{ document }}` and no document is enabled, it resolves to an empty string.
+  Built-in workflows start with a Human Review step that asks you to confirm your inputs first.
+</Note>
+
+<Note>Long `{{ prev_output }}` values may be shortened to fit the model's context budget.</Note>
+
+### Combining variables
+
+```
+You are reviewing a contract.
+
+USER REQUEST: {{input}}
+
+CONTRACT TEXT:
+{{document}}
+
+PRIOR ANALYSIS:
+{{prev_output}}
+
+Identify any clauses that conflict with the user's request.
+```
+
+<Note>
+  Edit this page — [Open a pull
+  request](https://github.com/satyendra2013/mira-app/edit/main/docs/features/workflows/step-types-and-templates.mdx)
+</Note>

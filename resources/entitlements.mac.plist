@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Allow JIT compilation (required by some JS engines in Electron) -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <!-- Allow unsigned memory pages (required by Electron's v8) -->
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    <!-- Disable library validation so bundled native addons can load -->
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    <!-- Network access for AWS Bedrock / MCP servers / auto-updater -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+    <!-- Read/write user-selected files (document upload) -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+    <!-- Hardened-runtime: allow child processes (Python bridge subprocess) -->
+    <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+    <true/>
+  </dict>
+</plist>

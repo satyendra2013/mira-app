@@ -1,0 +1,99 @@
+---
+title: 'RLM Engine'
+description: 'How the RLM Engine writes and executes Python code, observes real output, and iterates until the result holds.'
+icon: 'brain'
+---
+
+The **RLM Engine** (Recursive Language Model) approaches problems the way a careful analyst does: by writing Python code to investigate, executing it, observing what actually happened, and refining until the result is verified.
+
+## How it works
+
+```
+Question received
+      │
+      ▼
+  Write Python code to investigate
+      │
+      ▼
+  Execute in a local Python REPL
+      │
+      ▼
+  Observe the actual output
+      │
+      ▼
+  Verified? ──No──► Refine reasoning, rewrite code, repeat
+      │
+     Yes
+      │
+      ▼
+  Return a confident, evidence-backed response
+```
+
+Every iteration streams to you in real time via the [REPL Console](/features/repl-console). Every piece of code that ran, every output it produced — visible, auditable, honest.
+
+## Why code execution matters
+
+When a language model answers a quantitative question without executing code, it generates a statistically likely answer — which may or may not be numerically correct. RLM removes that ambiguity: the Python interpreter computes the answer, not the model's internal statistics.
+
+**What this means in practice:**
+
+- Calculations are computed, not inferred
+- Cross-referenced data is matched by code, not by pattern matching
+- Statistical results come from actual `code` calls, not approximations
+- If the code raises an exception, the engine sees the actual error and corrects its approach
+
+## Iteration limit
+
+RLM iterates until either:
+
+- The answer is verified (the code runs successfully and produces a result the model judges correct)
+- The **max iterations** limit is reached (default: **30**)
+
+At the limit, RLM asks the model for a final answer based on everything the iterations produced so far. Treat such answers with more care — the console shows how far the work got.
+
+## Execution environment
+
+Python code runs on your machine inside MIRA's private virtual environment (`mira-venv/`), with restrictions on what it can import and call:
+
+- **Allowed libraries:** pandas, polars, numpy, pyarrow, matplotlib, seaborn, plotly, scipy, statsmodels, scikit-learn, python-dateutil, regex, plus safe standard-library modules such as `re`, `json`, `csv`, `math`, `statistics`, `datetime` and `pathlib`.
+- **Blocked modules:** everything not on the allowed list, including `os`, `sys`, `subprocess`, `socket`, `http`, `urllib`, `ssl`, `pickle`, `threading`, `asyncio` and `importlib`.
+- **Restricted built-ins:** only a safe subset of Python built-ins is available.
+- **Files:** relative paths are written to a per-session temporary folder. Absolute paths can still be read, so RLM can open files you point it to.
+
+<Warning>
+  These restrictions prevent accidental shell and network access from generated code. They are
+  **not** a hardened security sandbox — the code runs with your user's permissions. Only analyse
+  data and prompts you trust, and review the code in the REPL console.
+</Warning>
+
+## Provider support
+
+| Provider        | Models (examples)                                                       |
+| --------------- | ----------------------------------------------------------------------- |
+| **AWS Bedrock** | eu/us.anthropic.claude-sonnet-4, claude-3-5-sonnet-v2, claude-3-5-haiku |
+| **Anthropic**   | claude-3-5-sonnet, claude-3-5-haiku, claude-3-opus                      |
+| **OpenAI**      | gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-3.5-turbo                         |
+| **Ollama**      | llama3.2, mistral, qwen2.5-coder, deepseek-r1, and any local model      |
+
+Default: **AWS Bedrock** with `eu.anthropic.claude-sonnet-4-20250514-v1:0`
+
+## Concurrency
+
+RLM supports up to **3 concurrent sessions** by default (configurable). If you send a query while 3 sessions are already in flight, MIRA rejects it with a "Concurrency limit reached" error — wait for a running session to finish and send it again.
+
+## Configuration reference
+
+See [RLM Settings Reference](/configuration/rlm-settings) for all configurable parameters with defaults and allowed ranges.
+
+## Best used for
+
+- Complex data analysis — "analyse this CSV and find the top 3 factors driving churn"
+- Multi-step calculations — financial modelling, statistical tests, simulations
+- Cross-referencing — "find every row in this dataset that contradicts this policy document"
+- Anything where being provably correct matters more than being fast
+
+<Tip>
+  If speed matters more than verifiability, switch to the [Native Agent
+  Engine](/core-concepts/native-agent-engine) — it reaches conclusions faster for open-ended
+  questions where code execution isn't needed.
+</Tip>
