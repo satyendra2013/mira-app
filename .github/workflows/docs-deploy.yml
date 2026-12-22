@@ -1,33 +1,29 @@
-name: Deploy Docs
+name: Validate Docs
 
+# Publishing is handled by the Mintlify GitHub app; this only checks the docs build.
 on:
   push:
     branches: [main]
     paths:
       - 'docs/**'
+  pull_request:
+    paths:
+      - 'docs/**'
   workflow_dispatch:
 
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # Required for Mintlify git history features
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
 
-      - name: Install Mintlify CLI
-        run: npm install -g mintlify
-
       - name: Validate docs
-        run: mintlify validate --config docs/docs.json
-        continue-on-error: false
-
-      - name: Deploy to Mintlify
-        run: mintlify deploy --config docs/docs.json
-        env:
-          MINTLIFY_TOKEN: ${{ secrets.MINTLIFY_TOKEN }}
+        run: npx -y mintlify@latest validate --telemetry false
