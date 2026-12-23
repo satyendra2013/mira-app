@@ -369,7 +369,8 @@ app
     setupTray(mainWindow, app)
 
     // Setup auto-updater
-    setupUpdater(mainWindow)
+    // In CI the release isn't published yet, so the update feed would 404.
+    if (!isSmokeTest) setupUpdater(mainWindow)
 
     // macOS dock menu
     setupDockMenu()

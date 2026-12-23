@@ -17,6 +17,16 @@ export const isSmokeTest = SMOKE_RESULT_PATH !== ''
 const STAY_ALIVE_MS = 10_000
 
 let reported = false
+const loadFailures: string[] = []
+
+// Registered at import so windows created before runSmokeChecks (e.g. splash) are covered.
+if (isSmokeTest) {
+  app.on('web-contents-created', (_e, contents) => {
+    contents.on('did-fail-load', (_ev, code, desc, url) =>
+      loadFailures.push(`failed to load ${url}: ${code} ${desc}`)
+    )
+  })
+}
 
 export function reportSmokeResult(
   ok: boolean,
@@ -82,7 +92,7 @@ export function runSmokeChecks(window: BrowserWindow): void {
 
   window.webContents.once('did-finish-load', () => {
     setTimeout(async () => {
-      const failures: string[] = []
+      const failures: string[] = [...loadFailures]
       let rootChildren = 0
       try {
         rootChildren = await window.webContents.executeJavaScript(
