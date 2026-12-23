@@ -7,6 +7,7 @@
 import {
   app,
   BrowserWindow,
+  dialog,
   shell,
   ipcMain,
   Menu,
@@ -34,6 +35,7 @@ import { EvalWorkerManager } from './eval-worker-manager'
 import { EvalRetention } from './eval-retention'
 import { LogRetention, initLogDirs } from './log-retention'
 import { APP_NAME } from '../shared/constants'
+import { isSmokeTest, reportSmokeResult, runSmokeChecks } from './smoke-test'
 
 // ─── Custom file-serving protocol ───────────────────────────────────────────
 // Must be called before app.whenReady(). Allows the renderer to navigate an
@@ -272,165 +274,180 @@ app.on('second-instance', () => {
   }
 })
 
-app.whenReady().then(async () => {
-  // Set application menu — must come first to override Electron's default
-  setupAppMenu()
+app
+  .whenReady()
+  .then(async () => {
+    // Set application menu — must come first to override Electron's default
+    setupAppMenu()
 
-  // Set app user model ID for Windows notifications
-  electronApp.setAppUserModelId(APP_NAME)
+    // Set app user model ID for Windows notifications
+    electronApp.setAppUserModelId(APP_NAME)
 
-  // Optimize dev tools shortcut handling
-  app.on('browser-window-created', (_, window) => {
-    optimizer.watchWindowShortcuts(window)
-  })
+    // Optimize dev tools shortcut handling
+    app.on('browser-window-created', (_, window) => {
+      optimizer.watchWindowShortcuts(window)
+    })
 
-  // Initialize database
-  db = new DatabaseManager()
-  await db.initialize()
-  log.info('Database initialized')
+    // Initialize database
+    db = new DatabaseManager()
+    await db.initialize()
+    log.info('Database initialized')
 
-  // Match native chrome + window background to the saved theme before painting
-  applyNativeTheme(db.getSettings().preferences?.theme)
-  nativeTheme.on('updated', () => {
-    const bg = windowBackgroundColor()
-    for (const win of BrowserWindow.getAllWindows()) {
-      if (!win.isDestroyed()) win.setBackgroundColor(bg)
-    }
-  })
+    // Match native chrome + window background to the saved theme before painting
+    applyNativeTheme(db.getSettings().preferences?.theme)
+    nativeTheme.on('updated', () => {
+      const bg = windowBackgroundColor()
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (!win.isDestroyed()) win.setBackgroundColor(bg)
+      }
+    })
 
-  // Show splash while RLM initializes
-  splashWindow = createSplashWindow()
+    // Show splash while RLM initializes
+    splashWindow = createSplashWindow()
 
-  // Create main window
-  mainWindow = createMainWindow()
+    // Create main window
+    mainWindow = createMainWindow()
+    runSmokeChecks(mainWindow)
 
-  // Initialize RLM manager
-  rlmManager = new RLMManager(mainWindow)
+    // Initialize RLM manager
+    rlmManager = new RLMManager(mainWindow)
 
-  // Initialize NAE manager
-  naeManager = new NAEManager(mainWindow, db)
+    // Initialize NAE manager
+    naeManager = new NAEManager(mainWindow, db)
 
-  // Initialize eval framework (must happen before IPC handler registration)
-  evalDb = new EvalDatabaseManager()
-  await evalDb.initialize()
-  const evalCapture = new EvalCapture(evalDb)
-  evalWorkerManager = new EvalWorkerManager(evalDb, mainWindow)
-  evalCapture.setOnCapture((payload) => evalWorkerManager.enqueueCapture(payload))
-  rlmManager.setEvalCapture(evalCapture)
-  naeManager.setEvalCapture(evalCapture)
-  await evalWorkerManager.start()
-  new EvalRetention(evalDb).start()
+    // Initialize eval framework (must happen before IPC handler registration)
+    evalDb = new EvalDatabaseManager()
+    await evalDb.initialize()
+    const evalCapture = new EvalCapture(evalDb)
+    evalWorkerManager = new EvalWorkerManager(evalDb, mainWindow)
+    evalCapture.setOnCapture((payload) => evalWorkerManager.enqueueCapture(payload))
+    rlmManager.setEvalCapture(evalCapture)
+    naeManager.setEvalCapture(evalCapture)
+    await evalWorkerManager.start()
+    new EvalRetention(evalDb).start()
 
-  // Structured run logging — init log dirs and restore persisted enabled state
-  const userDataPath = app.getPath('userData')
-  initLogDirs(userDataPath)
-  const loggingEnabled = evalDb.getSetting<boolean>('logging.enabled', false)
-  rlmManager.setLoggingEnabled(loggingEnabled)
-  naeManager.setLoggingEnabled(loggingEnabled)
-  new LogRetention(evalDb, userDataPath).start()
+    // Structured run logging — init log dirs and restore persisted enabled state
+    const userDataPath = app.getPath('userData')
+    initLogDirs(userDataPath)
+    const loggingEnabled = evalDb.getSetting<boolean>('logging.enabled', false)
+    rlmManager.setLoggingEnabled(loggingEnabled)
+    naeManager.setLoggingEnabled(loggingEnabled)
+    new LogRetention(evalDb, userDataPath).start()
 
-  // REQ-21b: Tear down eval IPC listeners when the window closes to prevent listener accumulation
-  mainWindow.on('closed', () => {
-    evalWorkerManager?.teardownIpcListeners(ipcMain)
-  })
+    // REQ-21b: Tear down eval IPC listeners when the window closes to prevent listener accumulation
+    mainWindow.on('closed', () => {
+      evalWorkerManager?.teardownIpcListeners(ipcMain)
+    })
 
-  // Register all IPC handlers (eval handlers included)
-  setupIpcHandlers(ipcMain, mainWindow, db, rlmManager, {
-    evalDb,
-    evalWorkerManager,
-    naeManager,
-    evalCapture,
-  })
+    // Register all IPC handlers (eval handlers included)
+    setupIpcHandlers(ipcMain, mainWindow, db, rlmManager, {
+      evalDb,
+      evalWorkerManager,
+      naeManager,
+      evalCapture,
+    })
 
-  // Register NAE IPC handlers
-  setupNativeAgentIpcHandlers(ipcMain, naeManager, db, mainWindow)
+    // Register NAE IPC handlers
+    setupNativeAgentIpcHandlers(ipcMain, naeManager, db, mainWindow)
 
-  // Register mira-file:// protocol — serves files from generated-files/ by opaque fileId.
-  // The renderer never sees the actual file path; only the UUID crosses the boundary.
-  protocol.handle('mira-file', async (request) => {
-    try {
-      const fileId = new URL(request.url).hostname
-      const absPath = naeManager.resolveFileId(fileId)
-      if (!absPath) return new Response('File not found', { status: 404 })
-      const { pathToFileURL } = await import('url')
-      return net.fetch(pathToFileURL(absPath).toString())
-    } catch (e) {
-      log.warn('[mira-file] protocol handler error:', e)
-      return new Response('Internal error', { status: 500 })
-    }
-  })
-
-  // Setup system tray
-  setupTray(mainWindow, app)
-
-  // Setup auto-updater
-  setupUpdater(mainWindow)
-
-  // macOS dock menu
-  setupDockMenu()
-
-  // Start engines after a short delay (let renderer load first)
-  setTimeout(async () => {
-    const settings = db.getSettings()
-    const naeActive = settings?.nae?.enabled === true
-
-    // Only start RLM when it is the active engine.
-    // When NAE is active, RLM stays idle — it will start when the user
-    // switches engines via Settings, which triggers a reinitialize().
-    if (!naeActive) {
+    // Register mira-file:// protocol — serves files from generated-files/ by opaque fileId.
+    // The renderer never sees the actual file path; only the UUID crosses the boundary.
+    protocol.handle('mira-file', async (request) => {
       try {
-        const rlm = settings.rlm
-        await rlmManager.start({
-          pythonPath: rlm.pythonPath || undefined,
-          rlmPath: rlm.rlmPath || undefined,
-          provider: rlm.provider || 'bedrock',
-          modelId: rlm.modelId,
-          region: rlm.awsRegion,
-          baseUrl: rlm.baseUrl || undefined,
-          temperature: rlm.temperature,
-          maxTokens: rlm.maxTokens,
-          maxIterations: rlm.maxIterations,
-        })
-      } catch (err) {
-        log.error('Failed to start RLM manager:', err)
+        const fileId = new URL(request.url).hostname
+        const absPath = naeManager.resolveFileId(fileId)
+        if (!absPath) return new Response('File not found', { status: 404 })
+        const { pathToFileURL } = await import('url')
+        return net.fetch(pathToFileURL(absPath).toString())
+      } catch (e) {
+        log.warn('[mira-file] protocol handler error:', e)
+        return new Response('Internal error', { status: 500 })
       }
-    } else {
-      log.info('NAE is the active engine — RLM startup skipped')
-    }
+    })
 
-    // Start NAE if enabled in settings
-    try {
-      if (naeActive) {
-        log.info('NAE is enabled — starting…')
-        await naeManager.start({
-          provider: settings.nae!.provider,
-          modelId: settings.nae!.modelId,
-          baseUrl: settings.nae!.baseUrl,
-          contextBudgetCeiling: settings.nae!.contextBudgetCeiling,
-          maxOutputTokens: settings.nae!.maxOutputTokens,
-          compactionWarnThreshold: settings.nae!.compactionWarnThreshold,
-          maxSubAgents: settings.nae!.maxSubAgents,
-          subAgentParallelism: settings.nae!.subAgentParallelism,
-          mcpToolTimeout: settings.nae!.mcpToolTimeout,
-        })
+    // Setup system tray
+    setupTray(mainWindow, app)
+
+    // Setup auto-updater
+    setupUpdater(mainWindow)
+
+    // macOS dock menu
+    setupDockMenu()
+
+    // Start engines after a short delay (let renderer load first)
+    setTimeout(async () => {
+      // Smoke test checks the runtime directly; skip the first-run pip bootstrap.
+      if (isSmokeTest) return
+      const settings = db.getSettings()
+      const naeActive = settings?.nae?.enabled === true
+
+      // Only start RLM when it is the active engine.
+      // When NAE is active, RLM stays idle — it will start when the user
+      // switches engines via Settings, which triggers a reinitialize().
+      if (!naeActive) {
+        try {
+          const rlm = settings.rlm
+          await rlmManager.start({
+            pythonPath: rlm.pythonPath || undefined,
+            rlmPath: rlm.rlmPath || undefined,
+            provider: rlm.provider || 'bedrock',
+            modelId: rlm.modelId,
+            region: rlm.awsRegion,
+            baseUrl: rlm.baseUrl || undefined,
+            temperature: rlm.temperature,
+            maxTokens: rlm.maxTokens,
+            maxIterations: rlm.maxIterations,
+          })
+        } catch (err) {
+          log.error('Failed to start RLM manager:', err)
+        }
       } else {
-        log.info('NAE is disabled in settings — skipping startup')
+        log.info('NAE is the active engine — RLM startup skipped')
       }
-    } catch (err) {
-      log.error('Failed to start NAE manager:', err)
-    }
-  }, 1500)
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      mainWindow = createMainWindow()
-    } else {
-      mainWindow?.show()
-    }
+      // Start NAE if enabled in settings
+      try {
+        if (naeActive) {
+          log.info('NAE is enabled — starting…')
+          await naeManager.start({
+            provider: settings.nae!.provider,
+            modelId: settings.nae!.modelId,
+            baseUrl: settings.nae!.baseUrl,
+            contextBudgetCeiling: settings.nae!.contextBudgetCeiling,
+            maxOutputTokens: settings.nae!.maxOutputTokens,
+            compactionWarnThreshold: settings.nae!.compactionWarnThreshold,
+            maxSubAgents: settings.nae!.maxSubAgents,
+            subAgentParallelism: settings.nae!.subAgentParallelism,
+            mcpToolTimeout: settings.nae!.mcpToolTimeout,
+          })
+        } else {
+          log.info('NAE is disabled in settings — skipping startup')
+        }
+      } catch (err) {
+        log.error('Failed to start NAE manager:', err)
+      }
+    }, 1500)
+
+    app.on('activate', () => {
+      if (BrowserWindow.getAllWindows().length === 0) {
+        mainWindow = createMainWindow()
+      } else {
+        mainWindow?.show()
+      }
+    })
+
+    log.info(`${APP_NAME} started. PID: ${process.pid}`)
   })
-
-  log.info(`${APP_NAME} started. PID: ${process.pid}`)
-})
+  .catch((err) => {
+    // Without this, a startup failure leaves an invisible background process and no window.
+    log.error('Fatal startup error:', err)
+    reportSmokeResult(false, [`fatal startup error: ${err?.stack || err}`])
+    dialog.showErrorBox(
+      `${APP_NAME} failed to start`,
+      `${err?.message || err}\n\nLog file: ${log.transports.file.getFile().path}`
+    )
+    app.exit(1)
+  })
 
 // Shutdown cleanup — close databases and clear timers.
 // Bridge processes are already killed by SIGINT — no need to await their shutdown.
@@ -526,17 +543,20 @@ process.on('SIGTERM', () => {
   shutdownResources()
 })
 
-// Also handle parent process death — if stdin closes, the parent (electron-vite) is gone
-process.stdin?.on('end', () => {
-  log.info('Parent process stdin closed — exiting')
-  try {
-    evalDb?.backup()
-  } catch {
-    /* ignore */
-  }
-  shutdownResources()
-})
-process.stdin?.resume()
+// Dev only: if stdin closes, the parent (electron-vite) is gone. Packaged apps launched from
+// Explorer/Finder have a closed or /dev/null stdin, which would make the app exit immediately.
+if (is.dev) {
+  process.stdin?.on('end', () => {
+    log.info('Parent process stdin closed — exiting')
+    try {
+      evalDb?.backup()
+    } catch {
+      /* ignore */
+    }
+    shutdownResources()
+  })
+  process.stdin?.resume()
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

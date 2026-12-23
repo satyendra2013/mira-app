@@ -66,6 +66,45 @@ jobs:
           node node_modules/electron-builder/cli.js ${{ matrix.eb_flag }} --publish never
           ls -la dist
 
+      # Smoke tests: install each artifact the way a user would, launch it, and fail
+      # the build if it doesn't boot. Unsigned builds are fine here (no Gatekeeper/SmartScreen in CI).
+      - name: Smoke test (Windows installer)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter 'MIRA-Setup-*.exe' | Select-Object -First 1
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S', '/D=C:\MIRA-smoke' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
+          node .github/scripts/smoke-test.mjs 'C:\MIRA-smoke\MIRA.exe'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Smoke test (Windows portable)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $portable = Get-ChildItem dist -Filter 'MIRA-Portable-*.exe' | Select-Object -First 1
+          node .github/scripts/smoke-test.mjs $portable.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Smoke test (macOS dmg)
+        if: runner.os == 'macOS'
+        run: |
+          DMG=$(ls dist/*.dmg | head -1)
+          MNT=$(hdiutil attach "$DMG" -nobrowse -readonly | grep -o '/Volumes/.*' | head -1)
+          cp -R "$MNT/MIRA.app" "$RUNNER_TEMP/"
+          hdiutil detach "$MNT"
+          codesign --verify --deep --verbose=2 "$RUNNER_TEMP/MIRA.app" || echo "::warning::App is not (ad-hoc) signed"
+          node .github/scripts/smoke-test.mjs "$RUNNER_TEMP/MIRA.app/Contents/MacOS/MIRA"
+
+      - name: Smoke test (Linux deb + AppImage)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y xvfb ./dist/*.deb
+          xvfb-run -a node .github/scripts/smoke-test.mjs /opt/MIRA/mira --no-sandbox
+          APPIMAGE=$(ls dist/*.AppImage | head -1)
+          chmod +x "$APPIMAGE"
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node .github/scripts/smoke-test.mjs "$APPIMAGE" --no-sandbox
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
