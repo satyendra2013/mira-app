@@ -55,6 +55,7 @@ icon: 'triangle-alert'
 | --------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | `Database migration failed` | `mira.db` schema is from an incompatible version | Back up and delete `mira.db`; MIRA creates a fresh one on next launch                                 |
 | `Keychain access denied`    | OS denied MIRA's `safeStorage` encryption access | Reinstall MIRA; on macOS ensure MIRA has Full Disk Access in **System Settings → Privacy & Security** |
+| `MIRA failed to start`      | An unrecoverable error occurred while MIRA was starting; MIRA closes after you dismiss the dialog | Open the log file named in the dialog (`main.log`) to see the full error, then relaunch or reinstall MIRA |
 
 <Note>
   Edit this page — [Open a pull
